@@ -1,0 +1,64 @@
+package com.maister.tisseursdedestin.features.ecole.data.entity;
+
+import com.maister.tisseursdedestin.features.ecole.data.enums.StatutValidationEcole;
+import com.maister.tisseursdedestin.shared.entity.BaseEntity;
+import jakarta.persistence.*;
+import lombok.*;
+import lombok.experimental.SuperBuilder;
+
+@Entity
+@Table(name = "ecoles")
+@Getter
+@Setter
+@SuperBuilder
+@NoArgsConstructor
+@AllArgsConstructor
+public class Ecole extends BaseEntity {
+
+    @Column(nullable = false)
+    private String nom;
+
+    @Column(name = "type_etablissement")
+    private String typeEtablissement;
+
+    private String ville;
+
+    private String adresse;
+
+    private String niveaux;
+
+    private String filieres;
+
+    @Column(name = "nombre_eleves")
+    private Integer nombreEleves;
+
+    @Column(name = "nom_referent")
+    private String nomReferent;
+
+    @Column(name = "fonction_referent")
+    private String fonctionReferent;
+
+    @Column(name = "email_contact")
+    private String emailContact;
+
+    private String telephone;
+
+    private String origine;
+
+    @Column(name = "notif_rappel_j2")
+    @Builder.Default
+    private boolean notifRappelJ2 = true;
+
+    @Column(name = "notif_reponse_intervenant")
+    @Builder.Default
+    private boolean notifReponseIntervenant = true;
+
+    @Column(name = "notif_resume_hebdo")
+    @Builder.Default
+    private boolean notifResumeHebdo = false;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "statut_validation", nullable = false)
+    @Builder.Default
+    private StatutValidationEcole statutValidation = StatutValidationEcole.EN_ATTENTE;
+}

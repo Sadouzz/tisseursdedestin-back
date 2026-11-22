@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: tisseursdedestin
+  datasource:
+    url: jdbc:h2:mem:tisseursdedestin_test;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+app:
+  cors:
+    allowed-origins: http://localhost:4200
+  jwt:
+    secret: tisseurs-de-destin-fondation-m-secret-key-2026-palmeraie-secure
+    expiration: 21600000
+    refresh-expiration: 604800000
