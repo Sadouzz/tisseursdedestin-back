@@ -61,24 +61,44 @@ public class DataInitializer implements CommandLineRunner {
         seedUserIfAbsent("mamadou.diaw", "diaw@mecene.sn", "Mamadou", "Diaw", "778009010", Role.MECENE);
 
         if (ecoleRepository.count() == 0) {
-            ecoleRepository.save(Ecole.builder()
-                    .nom("Lycée Seydina Limamou Laye")
-                    .typeEtablissement("Public")
-                    .ville("Guédiawaye")
-                    .adresse("Route de Pikine, Guédiawaye, Dakar")
-                    .niveaux("Lycée")
-                    .filieres("S1,S2,L1,L2")
-                    .nombreEleves(148)
-                    .nomReferent("Hélène Lemare")
-                    .fonctionReferent("Responsable de l'orientation")
-                    .emailContact("helene.lemare@lyceeslimamou.edu.sn")
-                    .telephone("77 000 12 34")
-                    .origine("Recommandation")
-                    .notifRappelJ2(true)
-                    .notifReponseIntervenant(true)
-                    .notifResumeHebdo(false)
-                    .statutValidation(StatutValidationEcole.VALIDE)
-                    .build());
+            ecoleRepository.saveAll(List.of(
+                    Ecole.builder()
+                            .nom("Lycée Seydina Limamou Laye")
+                            .typeEtablissement("Public")
+                            .ville("Guédiawaye")
+                            .adresse("Route de Pikine, Guédiawaye, Dakar")
+                            .niveaux("Lycée")
+                            .filieres("S1,S2,L1,L2")
+                            .nombreEleves(148)
+                            .nomReferent("Hélène Lemare")
+                            .fonctionReferent("Responsable de l'orientation")
+                            .emailContact("helene.lemare@lyceeslimamou.edu.sn")
+                            .telephone("77 000 12 34")
+                            .origine("Recommandation")
+                            .notifRappelJ2(true)
+                            .notifReponseIntervenant(true)
+                            .notifResumeHebdo(false)
+                            .statutValidation(StatutValidationEcole.VALIDE)
+                            .build(),
+                    Ecole.builder()
+                            .nom("Université Cheikh Anta Diop · ESP Dakar")
+                            .typeEtablissement("Université publique")
+                            .ville("Dakar-Plateau")
+                            .adresse("Avenue Cheikh Anta Diop, Fann, Dakar")
+                            .niveaux("Université")
+                            .filieres("Informatique & Numérique,Ingénierie & Sciences,Économie-Gestion")
+                            .nombreEleves(320)
+                            .nomReferent("Pr. Abdoulaye Ndiaye")
+                            .fonctionReferent("Directeur de l'insertion professionnelle")
+                            .emailContact("insertion@esp.ucad.sn")
+                            .telephone("77 320 45 10")
+                            .origine("Partenariat universitaire")
+                            .notifRappelJ2(true)
+                            .notifReponseIntervenant(true)
+                            .notifResumeHebdo(true)
+                            .statutValidation(StatutValidationEcole.VALIDE)
+                            .build()
+            ));
         }
 
         if (competenceRepository.count() == 0) {
@@ -101,6 +121,7 @@ public class DataInitializer implements CommandLineRunner {
                             .entreprise("Orange")
                             .secteur("Numérique")
                             .ville("Dakar")
+                            .avatarUrl("/images/editorial/atelier-telecom.jpg")
                             .competencesDeclarees("Comprendre comment fonctionne un réseau mobile")
                             .objectifSeance("Comprendre comment un message WhatsApp voyage du téléphone au réseau, et repérer trois arnaques courantes sur Orange Money et les réseaux sociaux.")
                             .etape1Accroche("Question d’ouverture : « Que se passe-t-il quand vous envoyez un message ? » Vote à main levée, puis courte démonstration avec une antenne-relais en maquette.")
@@ -121,6 +142,7 @@ public class DataInitializer implements CommandLineRunner {
                             .entreprise("Banque Atlantique")
                             .secteur("Finance")
                             .ville("Dakar")
+                            .avatarUrl("/images/editorial/atelier-finance.jpg")
                             .competencesDeclarees("Gérer un budget, épargner, comprendre un crédit")
                             .objectifSeance("Savoir établir un budget simple et comprendre le fonctionnement de l'épargne et du crédit.")
                             .niveauCible("Seconde")
@@ -136,6 +158,7 @@ public class DataInitializer implements CommandLineRunner {
                             .entreprise("Hôpital Principal de Dakar")
                             .secteur("Santé")
                             .ville("Dakar")
+                            .avatarUrl("/images/editorial/atelier-medecine.jpg")
                             .competencesDeclarees("Les gestes qui sauvent et le métier de soignant")
                             .objectifSeance("Maîtriser les premiers gestes d'urgence et découvrir les parcours médicaux et paramédicaux.")
                             .niveauCible("Première")
@@ -151,6 +174,7 @@ public class DataInitializer implements CommandLineRunner {
                             .entreprise("Sodefitex")
                             .secteur("Agriculture")
                             .ville("Dakar")
+                            .avatarUrl("/images/editorial/atelier-agronomie.jpg")
                             .competencesDeclarees("Cultiver demain : de la graine à la récolte")
                             .objectifSeance("Découvrir les techniques agronomiques durables et l'entrepreneuriat agricole.")
                             .niveauCible("Tous niveaux")
@@ -166,6 +190,7 @@ public class DataInitializer implements CommandLineRunner {
                             .entreprise("Barreau de Dakar")
                             .secteur("Droit")
                             .ville("Dakar")
+                            .avatarUrl("/images/editorial/atelier-droit.jpg")
                             .competencesDeclarees("Plaider, négocier : le métier d'avocat")
                             .objectifSeance("Comprendre le rôle de l'avocat et s'initier à l'argumentation juridique.")
                             .niveauCible("Terminale")
@@ -174,6 +199,27 @@ public class DataInitializer implements CommandLineRunner {
                             .statutValidation(StatutValidationIntervenant.VALIDE)
                             .build()
             ));
+        }
+
+        // Assure une photo de profil par défaut à tout intervenant déjà présent en base sans avatar
+        List<String> defaultAvatars = List.of(
+                "/images/editorial/atelier-telecom.jpg",
+                "/images/editorial/atelier-finance.jpg",
+                "/images/editorial/atelier-medecine.jpg",
+                "/images/editorial/atelier-agronomie.jpg",
+                "/images/editorial/atelier-droit.jpg"
+        );
+        List<Intervenant> allIntervenants = intervenantRepository.findAll();
+        boolean updatedAvatars = false;
+        for (int idx = 0; idx < allIntervenants.size(); idx++) {
+            Intervenant inter = allIntervenants.get(idx);
+            if (inter.getAvatarUrl() == null || inter.getAvatarUrl().isBlank()) {
+                inter.setAvatarUrl(defaultAvatars.get(idx % defaultAvatars.size()));
+                updatedAvatars = true;
+            }
+        }
+        if (updatedAvatars) {
+            intervenantRepository.saveAll(allIntervenants);
         }
 
         if (disponibiliteRepository.count() == 0) {

@@ -20,20 +20,41 @@ import java.util.List;
 @RequiredArgsConstructor
 public class IntervenantServiceImpl implements IntervenantService {
 
+    private static final List<String> DEFAULT_AVATARS = List.of(
+            "/images/editorial/atelier-telecom.jpg",
+            "/images/editorial/atelier-finance.jpg",
+            "/images/editorial/atelier-medecine.jpg",
+            "/images/editorial/atelier-agronomie.jpg",
+            "/images/editorial/atelier-droit.jpg",
+            "/images/editorial/alumni-fatou.jpg",
+            "/images/editorial/alumni-oumar.jpg",
+            "/images/editorial/alumni-aminata.jpg"
+    );
+
     private final IntervenantRepository intervenantRepository;
+
+    private String resolveDefaultAvatar(String provided, String seed) {
+        if (provided != null && !provided.isBlank()) {
+            return provided.trim();
+        }
+        int idx = Math.abs((seed == null ? "mentor" : seed).toLowerCase().hashCode()) % DEFAULT_AVATARS.size();
+        return DEFAULT_AVATARS.get(idx);
+    }
 
     @Transactional
     @Override
     public IntervenantResponse create(IntervenantRequest request) {
+        String prenom = request.prenom().trim();
+        String nom = request.nom().trim();
         Intervenant intervenant = Intervenant.builder()
-                .prenom(request.prenom().trim())
-                .nom(request.nom().trim())
+                .prenom(prenom)
+                .nom(nom)
                 .email(request.email())
                 .metier(request.metier())
                 .entreprise(request.entreprise())
                 .secteur(request.secteur() != null ? request.secteur() : "Numérique")
                 .ville(request.ville())
-                .avatarUrl(request.avatarUrl() != null && !request.avatarUrl().isBlank() ? request.avatarUrl() : null)
+                .avatarUrl(resolveDefaultAvatar(request.avatarUrl(), prenom + " " + nom))
                 .bio(request.bio())
                 .competencesDeclarees(request.competencesDeclarees())
                 .objectifSeance(request.objectifSeance())
