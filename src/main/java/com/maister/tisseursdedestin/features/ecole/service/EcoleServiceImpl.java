@@ -37,6 +37,7 @@ public class EcoleServiceImpl implements EcoleService {
                 .fonctionReferent(request.fonctionReferent())
                 .emailContact(request.emailContact())
                 .telephone(request.telephone())
+                .avatarUrl(request.avatarUrl() != null && !request.avatarUrl().isBlank() ? request.avatarUrl() : null)
                 .origine(request.origine())
                 .notifRappelJ2(request.notifRappelJ2() == null || request.notifRappelJ2())
                 .notifReponseIntervenant(request.notifReponseIntervenant() == null || request.notifReponseIntervenant())
@@ -80,6 +81,9 @@ public class EcoleServiceImpl implements EcoleService {
         if (request.fonctionReferent() != null) ecole.setFonctionReferent(request.fonctionReferent());
         if (request.emailContact() != null) ecole.setEmailContact(request.emailContact());
         if (request.telephone() != null) ecole.setTelephone(request.telephone());
+        if (request.avatarUrl() != null) {
+            ecole.setAvatarUrl(request.avatarUrl().isBlank() ? null : request.avatarUrl());
+        }
         if (request.origine() != null) ecole.setOrigine(request.origine());
         if (request.notifRappelJ2() != null) ecole.setNotifRappelJ2(request.notifRappelJ2());
         if (request.notifReponseIntervenant() != null) ecole.setNotifReponseIntervenant(request.notifReponseIntervenant());

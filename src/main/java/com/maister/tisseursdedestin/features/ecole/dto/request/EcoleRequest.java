@@ -21,6 +21,7 @@ public record EcoleRequest(
         String emailContact,
 
         String telephone,
+        String avatarUrl,
         String origine,
         Boolean notifRappelJ2,
         Boolean notifReponseIntervenant,

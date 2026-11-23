@@ -33,6 +33,7 @@ public class IntervenantServiceImpl implements IntervenantService {
                 .entreprise(request.entreprise())
                 .secteur(request.secteur() != null ? request.secteur() : "Numérique")
                 .ville(request.ville())
+                .avatarUrl(request.avatarUrl() != null && !request.avatarUrl().isBlank() ? request.avatarUrl() : null)
                 .bio(request.bio())
                 .competencesDeclarees(request.competencesDeclarees())
                 .objectifSeance(request.objectifSeance())
@@ -79,6 +80,9 @@ public class IntervenantServiceImpl implements IntervenantService {
         if (request.entreprise() != null) intervenant.setEntreprise(request.entreprise());
         if (request.secteur() != null) intervenant.setSecteur(request.secteur());
         if (request.ville() != null) intervenant.setVille(request.ville());
+        if (request.avatarUrl() != null) {
+            intervenant.setAvatarUrl(request.avatarUrl().isBlank() ? null : request.avatarUrl());
+        }
         if (request.bio() != null) intervenant.setBio(request.bio());
         if (request.competencesDeclarees() != null) intervenant.setCompetencesDeclarees(request.competencesDeclarees());
         if (request.objectifSeance() != null) intervenant.setObjectifSeance(request.objectifSeance());

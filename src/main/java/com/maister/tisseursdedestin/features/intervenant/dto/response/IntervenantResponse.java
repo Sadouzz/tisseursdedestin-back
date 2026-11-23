@@ -16,6 +16,7 @@ public record IntervenantResponse(
         String entreprise,
         String secteur,
         String ville,
+        String avatarUrl,
         String bio,
         String competencesDeclarees,
         String objectifSeance,
@@ -44,6 +45,7 @@ public record IntervenantResponse(
                 .entreprise(i.getEntreprise())
                 .secteur(i.getSecteur())
                 .ville(i.getVille())
+                .avatarUrl(i.getAvatarUrl())
                 .bio(i.getBio())
                 .competencesDeclarees(i.getCompetencesDeclarees())
                 .objectifSeance(i.getObjectifSeance())

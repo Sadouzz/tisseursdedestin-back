@@ -27,6 +27,7 @@ import com.maister.tisseursdedestin.features.user.data.enums.StatutValidation;
 import com.maister.tisseursdedestin.features.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -49,9 +50,11 @@ public class DataInitializer implements CommandLineRunner {
     private final EleveRepository eleveRepository;
     private final NotificationRepository notificationRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JdbcTemplate jdbcTemplate;
 
     @Override
     public void run(String... args) {
+        ensureAvatarColumnsAreText();
         seedUserIfAbsent("baila.ndiaye", "baila.ndiaye@gmail.com", "Baila", "Ndiaye", "771002030", Role.INTERVENANT);
         seedUserIfAbsent("helene.lemare", "helene.lemare@lyceeslimamou.edu.sn", "Hélène", "Lemare", "770001234", Role.ECOLE);
         seedUserIfAbsent("samirath.diallo", "samirath@tisseurdudestin.sn", "Samirath", "Diallo", "779008070", Role.FONDATION);
@@ -584,6 +587,16 @@ public class DataInitializer implements CommandLineRunner {
                             .dateCreation(now.minusHours(1))
                             .build()
             ));
+        }
+    }
+
+    private void ensureAvatarColumnsAreText() {
+        for (String table : List.of("users", "intervenants", "ecoles")) {
+            try {
+                jdbcTemplate.execute("ALTER TABLE " + table + " ALTER COLUMN avatar_url TYPE TEXT");
+            } catch (Exception ignored) {
+                // Déjà TEXT ou non applicable selon le dialecte
+            }
         }
     }
 

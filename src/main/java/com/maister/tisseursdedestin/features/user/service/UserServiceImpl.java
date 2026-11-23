@@ -56,7 +56,9 @@ public class UserServiceImpl implements UserService {
         if (request.firstName() != null) user.setFirstName(request.firstName());
         if (request.lastName() != null) user.setLastName(request.lastName());
         if (request.email() != null) user.setEmail(request.email());
-        if (request.avatarUrl() != null) user.setAvatarUrl(request.avatarUrl());
+        if (request.avatarUrl() != null) {
+            user.setAvatarUrl(request.avatarUrl().isBlank() ? null : request.avatarUrl());
+        }
         if (request.role() != null) user.setRole(request.role());
         if (request.statutValidation() != null) user.setStatutValidation(request.statutValidation());
 
@@ -169,7 +171,9 @@ public class UserServiceImpl implements UserService {
         if (request.firstName() != null) user.setFirstName(request.firstName());
         if (request.lastName() != null) user.setLastName(request.lastName());
         if (request.email() != null) user.setEmail(request.email());
-        if (request.avatarUrl() != null) user.setAvatarUrl(request.avatarUrl());
+        if (request.avatarUrl() != null) {
+            user.setAvatarUrl(request.avatarUrl().isBlank() ? null : request.avatarUrl());
+        }
         return userRepository.save(user);
     }
 

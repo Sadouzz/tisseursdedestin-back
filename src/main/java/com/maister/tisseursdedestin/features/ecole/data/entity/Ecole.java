@@ -43,6 +43,9 @@ public class Ecole extends BaseEntity {
 
     private String telephone;
 
+    @Column(name = "avatar_url", columnDefinition = "TEXT")
+    private String avatarUrl;
+
     private String origine;
 
     @Column(name = "notif_rappel_j2")

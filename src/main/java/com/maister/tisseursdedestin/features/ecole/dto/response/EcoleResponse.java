@@ -20,6 +20,7 @@ public record EcoleResponse(
         String fonctionReferent,
         String emailContact,
         String telephone,
+        String avatarUrl,
         String origine,
         boolean notifRappelJ2,
         boolean notifReponseIntervenant,
@@ -45,6 +46,7 @@ public record EcoleResponse(
                 .fonctionReferent(e.getFonctionReferent())
                 .emailContact(e.getEmailContact())
                 .telephone(e.getTelephone())
+                .avatarUrl(e.getAvatarUrl())
                 .origine(e.getOrigine())
                 .notifRappelJ2(e.isNotifRappelJ2())
                 .notifReponseIntervenant(e.isNotifReponseIntervenant())

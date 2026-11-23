@@ -15,6 +15,7 @@ public record IntervenantRequest(
         String entreprise,
         String secteur,
         String ville,
+        String avatarUrl,
         String bio,
         String competencesDeclarees,
         String objectifSeance,
