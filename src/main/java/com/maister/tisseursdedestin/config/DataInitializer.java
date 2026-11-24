@@ -644,6 +644,11 @@ public class DataInitializer implements CommandLineRunner {
                 // Déjà TEXT ou non applicable selon le dialecte
             }
         }
+        try {
+            jdbcTemplate.execute("ALTER TABLE accords_parentaux ALTER COLUMN document_url TYPE TEXT");
+        } catch (Exception ignored) {
+            // Déjà TEXT ou table non encore créée
+        }
     }
 
     private void seedUserIfAbsent(String username, String email, String firstName, String lastName, String phone, Role role) {

@@ -43,6 +43,12 @@ public class EvaluationController {
         return ResponseEntity.ok(evaluationService.getAll());
     }
 
+    @GetMapping("/eleve/{eleveId}")
+    @Operation(summary = "Lister les évaluations d'un élève")
+    public ResponseEntity<List<EvaluationResponse>> getByEleveId(@PathVariable Long eleveId) {
+        return ResponseEntity.ok(evaluationService.getByEleveId(eleveId));
+    }
+
     @GetMapping("/{id}")
     @Operation(summary = "Récupérer une évaluation par son ID")
     public ResponseEntity<EvaluationResponse> getById(@PathVariable Long id) {

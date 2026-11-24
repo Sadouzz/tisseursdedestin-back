@@ -1,6 +1,7 @@
 package com.maister.tisseursdedestin.features.accordparental.controller;
 
 import com.maister.tisseursdedestin.features.accordparental.dto.request.AccordParentalRequest;
+import com.maister.tisseursdedestin.features.accordparental.dto.request.ParentSignatureRequest;
 import com.maister.tisseursdedestin.features.accordparental.dto.response.AccordParentalResponse;
 import com.maister.tisseursdedestin.features.accordparental.service.AccordParentalService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -47,6 +48,42 @@ public class AccordParentalController {
     @Operation(summary = "Récupérer un accord parental par son ID")
     public ResponseEntity<AccordParentalResponse> getById(@PathVariable Long id) {
         return ResponseEntity.ok(accordParentalService.getById(id));
+    }
+
+    @GetMapping("/eleve/{eleveId}")
+    @Operation(summary = "Récupérer l'accord parental d'un élève")
+    public ResponseEntity<AccordParentalResponse> getByEleveId(@PathVariable Long eleveId) {
+        return ResponseEntity.ok(accordParentalService.getByEleveId(eleveId));
+    }
+
+    @PutMapping("/eleve/{eleveId}")
+    @Operation(summary = "Créer ou mettre à jour l'accord parental d'un élève et synchroniser son consentement")
+    public ResponseEntity<AccordParentalResponse> upsertForEleve(
+            @PathVariable Long eleveId,
+            @RequestBody @Valid AccordParentalRequest request) {
+        return ResponseEntity.ok(accordParentalService.upsertForEleve(eleveId, request));
+    }
+
+    @PostMapping("/eleve/{eleveId}/lien-signature")
+    @Operation(summary = "Générer ou récupérer le lien de signature en ligne pour le parent d'un élève")
+    public ResponseEntity<AccordParentalResponse> genererLienSignature(
+            @PathVariable Long eleveId,
+            @RequestParam(required = false) String ecoleNom) {
+        return ResponseEntity.ok(accordParentalService.genererLienSignature(eleveId, ecoleNom));
+    }
+
+    @GetMapping("/signature/{token}")
+    @Operation(summary = "Consulter une demande d'accord parental depuis le lien parent public")
+    public ResponseEntity<AccordParentalResponse> getBySignToken(@PathVariable String token) {
+        return ResponseEntity.ok(accordParentalService.getBySignToken(token));
+    }
+
+    @PostMapping("/signature/{token}")
+    @Operation(summary = "Signer ou refuser un accord parental en ligne en tant que parent")
+    public ResponseEntity<AccordParentalResponse> signerParParent(
+            @PathVariable String token,
+            @RequestBody @Valid ParentSignatureRequest request) {
+        return ResponseEntity.ok(accordParentalService.signerParParent(token, request));
     }
 
     @PutMapping("/{id}")

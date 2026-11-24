@@ -10,11 +10,17 @@ import java.time.LocalDateTime;
 @Builder
 public record AccordParentalResponse(
         Long id,
+        Long eleveId,
+        String eleveNom,
+        String eleveClasse,
+        String ecoleNom,
         String nomParent,
         String telephoneParent,
         StatutAccordParental statut,
         FormeAccordParental forme,
         String documentUrl,
+        String signToken,
+        String commentaire,
         LocalDateTime dateRecueil,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
@@ -25,11 +31,17 @@ public record AccordParentalResponse(
         }
         return AccordParentalResponse.builder()
                 .id(a.getId())
+                .eleveId(a.getEleveId())
+                .eleveNom(a.getEleveNom())
+                .eleveClasse(a.getEleveClasse())
+                .ecoleNom(a.getEcoleNom())
                 .nomParent(a.getNomParent())
                 .telephoneParent(a.getTelephoneParent())
                 .statut(a.getStatut())
                 .forme(a.getForme())
                 .documentUrl(a.getDocumentUrl())
+                .signToken(a.getSignToken())
+                .commentaire(a.getCommentaire())
                 .dateRecueil(a.getDateRecueil())
                 .createdAt(a.getCreatedAt())
                 .updatedAt(a.getUpdatedAt())

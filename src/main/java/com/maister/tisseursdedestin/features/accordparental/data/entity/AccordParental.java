@@ -18,6 +18,18 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class AccordParental extends BaseEntity {
 
+    @Column(name = "eleve_id")
+    private Long eleveId;
+
+    @Column(name = "eleve_nom")
+    private String eleveNom;
+
+    @Column(name = "eleve_classe")
+    private String eleveClasse;
+
+    @Column(name = "ecole_nom")
+    private String ecoleNom;
+
     @Column(name = "nom_parent")
     private String nomParent;
 
@@ -32,8 +44,14 @@ public class AccordParental extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private FormeAccordParental forme;
 
-    @Column(name = "document_url")
+    @Column(name = "document_url", columnDefinition = "TEXT")
     private String documentUrl;
+
+    @Column(name = "sign_token", unique = true)
+    private String signToken;
+
+    @Column(name = "commentaire", columnDefinition = "TEXT")
+    private String commentaire;
 
     @Column(name = "date_recueil")
     private LocalDateTime dateRecueil;
