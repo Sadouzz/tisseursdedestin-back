@@ -26,6 +26,9 @@ public record EcoleResponse(
         boolean notifReponseIntervenant,
         boolean notifResumeHebdo,
         StatutValidationEcole statutValidation,
+        String invitationToken,
+        LocalDateTime invitationExpiresAt,
+        boolean compteActive,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
 ) {
@@ -52,6 +55,9 @@ public record EcoleResponse(
                 .notifReponseIntervenant(e.isNotifReponseIntervenant())
                 .notifResumeHebdo(e.isNotifResumeHebdo())
                 .statutValidation(e.getStatutValidation())
+                .invitationToken(e.getInvitationToken())
+                .invitationExpiresAt(e.getInvitationExpiresAt())
+                .compteActive(e.isCompteActive())
                 .createdAt(e.getCreatedAt())
                 .updatedAt(e.getUpdatedAt())
                 .build();

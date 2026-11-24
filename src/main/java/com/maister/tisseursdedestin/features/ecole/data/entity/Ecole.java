@@ -6,6 +6,8 @@ import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "ecoles")
 @Getter
@@ -64,4 +66,14 @@ public class Ecole extends BaseEntity {
     @Column(name = "statut_validation", nullable = false)
     @Builder.Default
     private StatutValidationEcole statutValidation = StatutValidationEcole.EN_ATTENTE;
+
+    @Column(name = "invitation_token", unique = true)
+    private String invitationToken;
+
+    @Column(name = "invitation_expires_at")
+    private LocalDateTime invitationExpiresAt;
+
+    @Column(name = "compte_active", nullable = false)
+    @Builder.Default
+    private boolean compteActive = false;
 }

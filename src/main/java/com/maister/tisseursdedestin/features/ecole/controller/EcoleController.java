@@ -1,5 +1,7 @@
 package com.maister.tisseursdedestin.features.ecole.controller;
 
+import com.maister.tisseursdedestin.features.auth.dto.response.AuthResponse;
+import com.maister.tisseursdedestin.features.ecole.dto.request.EcoleActivationRequest;
 import com.maister.tisseursdedestin.features.ecole.dto.request.EcoleRequest;
 import com.maister.tisseursdedestin.features.ecole.dto.response.EcoleResponse;
 import com.maister.tisseursdedestin.features.ecole.service.EcoleService;
@@ -55,6 +57,26 @@ public class EcoleController {
             @PathVariable Long id,
             @RequestBody @Valid EcoleRequest request) {
         return ResponseEntity.ok(ecoleService.update(id, request));
+    }
+
+    @PostMapping("/{id}/generer-invitation")
+    @Operation(summary = "Générer ou régénérer un lien d'invitation unique pour un établissement")
+    public ResponseEntity<EcoleResponse> genererInvitation(@PathVariable Long id) {
+        return ResponseEntity.ok(ecoleService.genererInvitation(id));
+    }
+
+    @GetMapping("/invitation/{token}")
+    @Operation(summary = "Vérifier un jeton d'invitation et récupérer les informations de l'établissement")
+    public ResponseEntity<EcoleResponse> getByInvitationToken(@PathVariable String token) {
+        return ResponseEntity.ok(ecoleService.getByInvitationToken(token));
+    }
+
+    @PostMapping("/invitation/{token}/activer")
+    @Operation(summary = "Activer le compte établissement (crée l'utilisateur ROLE_ECOLE et retourne un JWT)")
+    public ResponseEntity<AuthResponse> activerCompte(
+            @PathVariable String token,
+            @RequestBody @Valid EcoleActivationRequest request) {
+        return ResponseEntity.ok(ecoleService.activerCompte(token, request));
     }
 
     @DeleteMapping("/{id}")
