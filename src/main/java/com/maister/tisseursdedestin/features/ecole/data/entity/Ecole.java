@@ -73,7 +73,7 @@ public class Ecole extends BaseEntity {
     @Column(name = "invitation_expires_at")
     private LocalDateTime invitationExpiresAt;
 
-    @Column(name = "compte_active", nullable = false)
+    @Column(name = "compte_active", nullable = false, columnDefinition = "boolean default false")
     @Builder.Default
     private boolean compteActive = false;
 }

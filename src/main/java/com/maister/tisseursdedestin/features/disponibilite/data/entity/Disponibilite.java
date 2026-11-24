@@ -55,6 +55,43 @@ public class Disponibilite extends BaseEntity {
     @Column(name = "destinataire_remarque")
     private String destinataireRemarque;
 
+    @Column(name = "titre_masterclass")
+    private String titreMasterclass;
+
+    @Column(name = "secteur")
+    private String secteur;
+
+    @Column(name = "competences_visees", columnDefinition = "TEXT")
+    private String competencesVisees;
+
+    @Column(name = "objectif_masterclass", columnDefinition = "TEXT")
+    private String objectifMasterclass;
+
+    @Column(name = "etape1_accroche", columnDefinition = "TEXT")
+    private String etape1Accroche;
+
+    @Column(name = "etape2_atelier", columnDefinition = "TEXT")
+    private String etape2Atelier;
+
+    @Column(name = "etape3_echange", columnDefinition = "TEXT")
+    private String etape3Echange;
+
+    @Column(name = "niveau_cible")
+    private String niveauCible;
+
+    @Column(name = "effectif_max")
+    private Integer effectifMax;
+
+    @Column(name = "prerequis_logistiques", columnDefinition = "TEXT")
+    private String prerequisLogistiques;
+
+    @Column(name = "lien_visio_ou_lieu")
+    private String lienVisioOuLieu;
+
+    @Column(name = "est_preparee", nullable = false, columnDefinition = "boolean default false")
+    @Builder.Default
+    private boolean estPreparee = false;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     @Builder.Default

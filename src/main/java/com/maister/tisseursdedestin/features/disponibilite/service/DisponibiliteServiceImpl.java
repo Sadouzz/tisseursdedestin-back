@@ -38,6 +38,18 @@ public class DisponibiliteServiceImpl implements DisponibiliteService {
                 .noteEvaluation(request.noteEvaluation())
                 .remarqueEvaluation(request.remarqueEvaluation())
                 .destinataireRemarque(request.destinataireRemarque())
+                .titreMasterclass(request.titreMasterclass())
+                .secteur(request.secteur())
+                .competencesVisees(request.competencesVisees())
+                .objectifMasterclass(request.objectifMasterclass())
+                .etape1Accroche(request.etape1Accroche())
+                .etape2Atelier(request.etape2Atelier())
+                .etape3Echange(request.etape3Echange())
+                .niveauCible(request.niveauCible())
+                .effectifMax(request.effectifMax())
+                .prerequisLogistiques(request.prerequisLogistiques())
+                .lienVisioOuLieu(request.lienVisioOuLieu())
+                .estPreparee(request.estPreparee() != null && request.estPreparee())
                 .statut(request.statut() != null ? request.statut() : StatutDisponibilite.LIBRE)
                 .build();
         return DisponibiliteResponse.from(disponibiliteRepository.save(disponibilite));
@@ -81,6 +93,18 @@ public class DisponibiliteServiceImpl implements DisponibiliteService {
         if (request.noteEvaluation() != null) disponibilite.setNoteEvaluation(request.noteEvaluation());
         if (request.remarqueEvaluation() != null) disponibilite.setRemarqueEvaluation(request.remarqueEvaluation());
         if (request.destinataireRemarque() != null) disponibilite.setDestinataireRemarque(request.destinataireRemarque());
+        if (request.titreMasterclass() != null) disponibilite.setTitreMasterclass(request.titreMasterclass());
+        if (request.secteur() != null) disponibilite.setSecteur(request.secteur());
+        if (request.competencesVisees() != null) disponibilite.setCompetencesVisees(request.competencesVisees());
+        if (request.objectifMasterclass() != null) disponibilite.setObjectifMasterclass(request.objectifMasterclass());
+        if (request.etape1Accroche() != null) disponibilite.setEtape1Accroche(request.etape1Accroche());
+        if (request.etape2Atelier() != null) disponibilite.setEtape2Atelier(request.etape2Atelier());
+        if (request.etape3Echange() != null) disponibilite.setEtape3Echange(request.etape3Echange());
+        if (request.niveauCible() != null) disponibilite.setNiveauCible(request.niveauCible());
+        if (request.effectifMax() != null) disponibilite.setEffectifMax(request.effectifMax());
+        if (request.prerequisLogistiques() != null) disponibilite.setPrerequisLogistiques(request.prerequisLogistiques());
+        if (request.lienVisioOuLieu() != null) disponibilite.setLienVisioOuLieu(request.lienVisioOuLieu());
+        if (request.estPreparee() != null) disponibilite.setEstPreparee(request.estPreparee());
         if (request.statut() != null) disponibilite.setStatut(request.statut());
         return DisponibiliteResponse.from(disponibiliteRepository.save(disponibilite));
     }

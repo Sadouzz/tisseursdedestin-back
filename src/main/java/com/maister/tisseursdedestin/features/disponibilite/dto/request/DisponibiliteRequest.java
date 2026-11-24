@@ -25,5 +25,17 @@ public record DisponibiliteRequest(
         Double noteEvaluation,
         String remarqueEvaluation,
         String destinataireRemarque,
+        String titreMasterclass,
+        String secteur,
+        String competencesVisees,
+        String objectifMasterclass,
+        String etape1Accroche,
+        String etape2Atelier,
+        String etape3Echange,
+        String niveauCible,
+        Integer effectifMax,
+        String prerequisLogistiques,
+        String lienVisioOuLieu,
+        Boolean estPreparee,
         StatutDisponibilite statut
 ) {}

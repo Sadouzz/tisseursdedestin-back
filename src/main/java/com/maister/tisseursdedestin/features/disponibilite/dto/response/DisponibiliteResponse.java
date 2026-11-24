@@ -23,6 +23,18 @@ public record DisponibiliteResponse(
         Double noteEvaluation,
         String remarqueEvaluation,
         String destinataireRemarque,
+        String titreMasterclass,
+        String secteur,
+        String competencesVisees,
+        String objectifMasterclass,
+        String etape1Accroche,
+        String etape2Atelier,
+        String etape3Echange,
+        String niveauCible,
+        Integer effectifMax,
+        String prerequisLogistiques,
+        String lienVisioOuLieu,
+        boolean estPreparee,
         StatutDisponibilite statut,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
@@ -45,6 +57,18 @@ public record DisponibiliteResponse(
                 .noteEvaluation(d.getNoteEvaluation())
                 .remarqueEvaluation(d.getRemarqueEvaluation())
                 .destinataireRemarque(d.getDestinataireRemarque())
+                .titreMasterclass(d.getTitreMasterclass())
+                .secteur(d.getSecteur())
+                .competencesVisees(d.getCompetencesVisees())
+                .objectifMasterclass(d.getObjectifMasterclass())
+                .etape1Accroche(d.getEtape1Accroche())
+                .etape2Atelier(d.getEtape2Atelier())
+                .etape3Echange(d.getEtape3Echange())
+                .niveauCible(d.getNiveauCible())
+                .effectifMax(d.getEffectifMax())
+                .prerequisLogistiques(d.getPrerequisLogistiques())
+                .lienVisioOuLieu(d.getLienVisioOuLieu())
+                .estPreparee(d.isEstPreparee())
                 .statut(d.getStatut())
                 .createdAt(d.getCreatedAt())
                 .updatedAt(d.getUpdatedAt())

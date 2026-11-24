@@ -32,7 +32,7 @@ public class Eleve extends BaseEntity {
     @Column(name = "email_eleve")
     private String emailEleve;
 
-    @Column(name = "est_mineur", nullable = false)
+    @Column(name = "est_mineur", nullable = false, columnDefinition = "boolean default true")
     @Builder.Default
     private boolean estMineur = true;
 

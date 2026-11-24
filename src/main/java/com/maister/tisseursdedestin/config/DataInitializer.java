@@ -637,17 +637,55 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void ensureAvatarColumnsAreText() {
-        for (String table : List.of("users", "intervenants", "ecoles")) {
+        List<String> ddlFixes = List.of(
+                "ALTER TABLE ecoles ADD COLUMN IF NOT EXISTS invitation_token VARCHAR(255)",
+                "ALTER TABLE ecoles ADD COLUMN IF NOT EXISTS invitation_expires_at TIMESTAMP",
+                "ALTER TABLE ecoles ADD COLUMN IF NOT EXISTS compte_active BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE eleves ADD COLUMN IF NOT EXISTS est_mineur BOOLEAN NOT NULL DEFAULT TRUE",
+                "ALTER TABLE eleves ADD COLUMN IF NOT EXISTS email_eleve VARCHAR(255)",
+                "ALTER TABLE accords_parentaux ADD COLUMN IF NOT EXISTS eleve_id BIGINT",
+                "ALTER TABLE accords_parentaux ADD COLUMN IF NOT EXISTS eleve_nom VARCHAR(255)",
+                "ALTER TABLE accords_parentaux ADD COLUMN IF NOT EXISTS eleve_classe VARCHAR(255)",
+                "ALTER TABLE accords_parentaux ADD COLUMN IF NOT EXISTS ecole_nom VARCHAR(255)",
+                "ALTER TABLE accords_parentaux ADD COLUMN IF NOT EXISTS sign_token VARCHAR(255)",
+                "ALTER TABLE accords_parentaux ADD COLUMN IF NOT EXISTS commentaire TEXT",
+                "ALTER TABLE accords_parentaux DROP CONSTRAINT IF EXISTS accords_parentaux_statut_check",
+                "ALTER TABLE accords_parentaux DROP CONSTRAINT IF EXISTS accords_parentaux_forme_check",
+                "ALTER TABLE evaluations ADD COLUMN IF NOT EXISTS eleve_id BIGINT",
+                "ALTER TABLE evaluations ADD COLUMN IF NOT EXISTS eleve_nom VARCHAR(255)",
+                "ALTER TABLE evaluations ADD COLUMN IF NOT EXISTS rencontre_id BIGINT",
+                "ALTER TABLE evaluations ADD COLUMN IF NOT EXISTS disponibilite_id BIGINT",
+                "ALTER TABLE evaluations ADD COLUMN IF NOT EXISTS seance_titre VARCHAR(255)",
+                "ALTER TABLE evaluations ADD COLUMN IF NOT EXISTS ecole_nom VARCHAR(255)",
+                "ALTER TABLE evaluations ADD COLUMN IF NOT EXISTS intervenant_nom VARCHAR(255)",
+                "ALTER TABLE evaluations ADD COLUMN IF NOT EXISTS auteur_role VARCHAR(255)",
+                "ALTER TABLE evaluations ADD COLUMN IF NOT EXISTS competences_non_atteintes TEXT",
+                "ALTER TABLE evaluations ADD COLUMN IF NOT EXISTS retour_eleve TEXT",
+                "ALTER TABLE evaluations ADD COLUMN IF NOT EXISTS piste_orientation VARCHAR(255)",
+                "ALTER TABLE disponibilites ADD COLUMN IF NOT EXISTS titre_masterclass VARCHAR(255)",
+                "ALTER TABLE disponibilites ADD COLUMN IF NOT EXISTS secteur VARCHAR(255)",
+                "ALTER TABLE disponibilites ADD COLUMN IF NOT EXISTS competences_visees TEXT",
+                "ALTER TABLE disponibilites ADD COLUMN IF NOT EXISTS objectif_masterclass TEXT",
+                "ALTER TABLE disponibilites ADD COLUMN IF NOT EXISTS etape1_accroche TEXT",
+                "ALTER TABLE disponibilites ADD COLUMN IF NOT EXISTS etape2_atelier TEXT",
+                "ALTER TABLE disponibilites ADD COLUMN IF NOT EXISTS etape3_echange TEXT",
+                "ALTER TABLE disponibilites ADD COLUMN IF NOT EXISTS niveau_cible VARCHAR(255)",
+                "ALTER TABLE disponibilites ADD COLUMN IF NOT EXISTS effectif_max INTEGER",
+                "ALTER TABLE disponibilites ADD COLUMN IF NOT EXISTS prerequis_logistiques TEXT",
+                "ALTER TABLE disponibilites ADD COLUMN IF NOT EXISTS lien_visio_ou_lieu VARCHAR(255)",
+                "ALTER TABLE disponibilites ADD COLUMN IF NOT EXISTS est_preparee BOOLEAN NOT NULL DEFAULT FALSE",
+                "ALTER TABLE users ALTER COLUMN avatar_url TYPE TEXT",
+                "ALTER TABLE intervenants ALTER COLUMN avatar_url TYPE TEXT",
+                "ALTER TABLE ecoles ALTER COLUMN avatar_url TYPE TEXT",
+                "ALTER TABLE accords_parentaux ALTER COLUMN document_url TYPE TEXT",
+                "ALTER TABLE evaluations ALTER COLUMN competences_transmises TYPE TEXT"
+        );
+        for (String sql : ddlFixes) {
             try {
-                jdbcTemplate.execute("ALTER TABLE " + table + " ALTER COLUMN avatar_url TYPE TEXT");
+                jdbcTemplate.execute(sql);
             } catch (Exception ignored) {
-                // Déjà TEXT ou non applicable selon le dialecte
+                // Déjà à jour ou table non encore créée
             }
-        }
-        try {
-            jdbcTemplate.execute("ALTER TABLE accords_parentaux ALTER COLUMN document_url TYPE TEXT");
-        } catch (Exception ignored) {
-            // Déjà TEXT ou table non encore créée
         }
     }
 
