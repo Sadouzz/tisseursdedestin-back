@@ -1,13 +1,14 @@
 package com.maister.tisseursdedestin.features.jerejef.data.entity;
 
 import com.maister.tisseursdedestin.shared.entity.BaseEntity;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
 import java.time.LocalDateTime;
 
-/** Carte « Jërëjëf » : le merci illustré d'une classe à son mentor (Mur de Gratitude). */
 @Entity
 @Table(name = "cartes_jerejef")
 @Getter
@@ -28,6 +29,9 @@ public class CarteJerejef extends BaseEntity {
     @Column(name = "enseignant_nom")
     private String enseignantNom;
 
+    @Column(name = "intervenant_id")
+    private Long intervenantId;
+
     @Column(name = "intervenant_nom", nullable = false)
     private String intervenantNom;
 
@@ -39,15 +43,15 @@ public class CarteJerejef extends BaseEntity {
     @Column(name = "seance_titre")
     private String seanceTitre;
 
-    @Column(name = "rencontre_id")
-    private Long rencontreId;
-
     @Column(name = "evaluation_id")
     private Long evaluationId;
 
+    @Column(name = "rencontre_id")
+    private Long rencontreId;
+
     @Column(name = "eleves_touches")
     @Builder.Default
-    private Integer elevesTouches = 0;
+    private Integer elevesTouches = 20;
 
     @Column(name = "message_gratitude", columnDefinition = "TEXT", nullable = false)
     private String messageGratitude;
@@ -59,6 +63,7 @@ public class CarteJerejef extends BaseEntity {
     @Builder.Default
     private String motifPalette = "terracotta";
 
-    @Column(name = "date_envoi")
-    private LocalDateTime dateEnvoi;
+    @Column(name = "date_envoi", nullable = false)
+    @Builder.Default
+    private LocalDateTime dateEnvoi = LocalDateTime.now();
 }

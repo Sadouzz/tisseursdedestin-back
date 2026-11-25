@@ -40,7 +40,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 
-//@Component
+@Component
 @RequiredArgsConstructor
 public class DataInitializer implements CommandLineRunner {
 
@@ -206,8 +206,6 @@ public class DataInitializer implements CommandLineRunner {
                             .build()
             ));
         }
-
-        syncExistingUsersToDomainEntities();
 
         // Assure photo de profil et histoire de transmission par défaut aux intervenants déjà en base
         List<String> defaultAvatars = List.of(
@@ -841,61 +839,6 @@ public class DataInitializer implements CommandLineRunner {
                     .statutValidation(StatutValidation.VALIDE)
                     .enabled(true)
                     .build());
-        }
-    }
-
-    private void syncExistingUsersToDomainEntities() {
-        List<Intervenant> allIntervenants = intervenantRepository.findAll();
-        List<Ecole> allEcoles = ecoleRepository.findAll();
-        for (User u : userRepository.findAll()) {
-            if (u.getEmail() == null || u.getEmail().isBlank()) continue;
-            String email = u.getEmail().trim().toLowerCase();
-            if (u.getRole() == Role.INTERVENANT) {
-                boolean found = allIntervenants.stream()
-                        .anyMatch(i -> i.getEmail() != null && i.getEmail().equalsIgnoreCase(email));
-                if (!found) {
-                    intervenantRepository.save(Intervenant.builder()
-                            .prenom(u.getFirstName() != null ? u.getFirstName().trim() : "")
-                            .nom(u.getLastName() != null ? u.getLastName().trim() : "")
-                            .email(email)
-                            .metier("Intervenant professionnel")
-                            .secteur("Numérique")
-                            .ville("Dakar")
-                            .avatarUrl(u.getAvatarUrl() != null && !u.getAvatarUrl().isBlank()
-                                    ? u.getAvatarUrl()
-                                    : "/images/editorial/atelier-telecom.jpg")
-                            .niveauCible("Première")
-                            .effectifMax(30)
-                            .fichePubliee(true)
-                            .statutValidation(u.getStatutValidation() == StatutValidation.VALIDE
-                                    ? StatutValidationIntervenant.VALIDE
-                                    : StatutValidationIntervenant.EN_ATTENTE)
-                            .build());
-                }
-            } else if (u.getRole() == Role.ECOLE) {
-                boolean found = allEcoles.stream()
-                        .anyMatch(e -> e.getEmailContact() != null && e.getEmailContact().equalsIgnoreCase(email));
-                if (!found) {
-                    String full = ((u.getFirstName() != null ? u.getFirstName() : "") + " "
-                            + (u.getLastName() != null ? u.getLastName() : "")).trim();
-                    ecoleRepository.save(Ecole.builder()
-                            .nom(u.getLastName() != null && !u.getLastName().isBlank()
-                                    ? u.getLastName().trim()
-                                    : "Établissement partenaire")
-                            .ville("Dakar")
-                            .nomReferent(full)
-                            .emailContact(email)
-                            .telephone(u.getPhone())
-                            .notifRappelJ2(true)
-                            .notifReponseIntervenant(true)
-                            .notifResumeHebdo(false)
-                            .compteActive(true)
-                            .statutValidation(u.getStatutValidation() == StatutValidation.VALIDE
-                                    ? StatutValidationEcole.VALIDE
-                                    : StatutValidationEcole.EN_ATTENTE)
-                            .build());
-                }
-            }
         }
     }
 }

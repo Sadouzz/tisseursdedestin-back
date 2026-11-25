@@ -12,19 +12,20 @@ public record CarteJerejefResponse(
         String ville,
         String classeLabel,
         String enseignantNom,
+        Long intervenantId,
         String intervenantNom,
         String intervenantEntreprise,
         String secteur,
         String seanceTitre,
-        Long rencontreId,
         Long evaluationId,
+        Long rencontreId,
         Integer elevesTouches,
         String messageGratitude,
         String motDesEleves,
         String motifPalette,
         LocalDateTime dateEnvoi,
-        LocalDateTime createdAt) {
-
+        LocalDateTime createdAt
+) {
     public static CarteJerejefResponse from(CarteJerejef c) {
         if (c == null) {
             return null;
@@ -35,17 +36,18 @@ public record CarteJerejefResponse(
                 .ville(c.getVille())
                 .classeLabel(c.getClasseLabel())
                 .enseignantNom(c.getEnseignantNom())
+                .intervenantId(c.getIntervenantId())
                 .intervenantNom(c.getIntervenantNom())
                 .intervenantEntreprise(c.getIntervenantEntreprise())
                 .secteur(c.getSecteur())
                 .seanceTitre(c.getSeanceTitre())
-                .rencontreId(c.getRencontreId())
                 .evaluationId(c.getEvaluationId())
+                .rencontreId(c.getRencontreId())
                 .elevesTouches(c.getElevesTouches())
                 .messageGratitude(c.getMessageGratitude())
                 .motDesEleves(c.getMotDesEleves())
                 .motifPalette(c.getMotifPalette())
-                .dateEnvoi(c.getDateEnvoi() != null ? c.getDateEnvoi() : c.getCreatedAt())
+                .dateEnvoi(c.getDateEnvoi())
                 .createdAt(c.getCreatedAt())
                 .build();
     }

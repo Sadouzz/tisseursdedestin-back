@@ -4,9 +4,11 @@ import com.maister.tisseursdedestin.features.intervenant.data.enums.StatutValida
 import jakarta.validation.constraints.NotBlank;
 
 public record IntervenantRequest(
-        @NotBlank(message = "Le prénom de l'intervenant est obligatoire") String prenom,
+        @NotBlank(message = "Le prénom de l'intervenant est obligatoire")
+        String prenom,
 
-        @NotBlank(message = "Le nom de l'intervenant est obligatoire") String nom,
+        @NotBlank(message = "Le nom de l'intervenant est obligatoire")
+        String nom,
 
         String email,
         String metier,
@@ -27,5 +29,5 @@ public record IntervenantRequest(
         Integer effectifMax,
         String precisionsLycee,
         Boolean fichePubliee,
-        StatutValidationIntervenant statutValidation) {
-}
+        StatutValidationIntervenant statutValidation
+) {}

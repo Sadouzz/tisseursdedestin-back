@@ -8,7 +8,8 @@ import java.util.List;
 
 @Repository
 public interface CarteJerejefRepository extends JpaRepository<CarteJerejef, Long> {
+
     List<CarteJerejef> findAllByOrderByDateEnvoiDesc();
 
-    List<CarteJerejef> findByIntervenantNomContainingIgnoreCaseOrderByDateEnvoiDesc(String intervenantNom);
+    List<CarteJerejef> findByIntervenantNomContainingIgnoreCaseOrderByDateEnvoiDesc(String nom);
 }
