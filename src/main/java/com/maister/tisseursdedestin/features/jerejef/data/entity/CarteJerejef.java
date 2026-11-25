@@ -1,0 +1,64 @@
+package com.maister.tisseursdedestin.features.jerejef.data.entity;
+
+import com.maister.tisseursdedestin.shared.entity.BaseEntity;
+import jakarta.persistence.*;
+import lombok.*;
+import lombok.experimental.SuperBuilder;
+
+import java.time.LocalDateTime;
+
+/** Carte « Jërëjëf » : le merci illustré d'une classe à son mentor (Mur de Gratitude). */
+@Entity
+@Table(name = "cartes_jerejef")
+@Getter
+@Setter
+@SuperBuilder
+@NoArgsConstructor
+@AllArgsConstructor
+public class CarteJerejef extends BaseEntity {
+
+    @Column(name = "ecole_nom", nullable = false)
+    private String ecoleNom;
+
+    private String ville;
+
+    @Column(name = "classe_label", nullable = false)
+    private String classeLabel;
+
+    @Column(name = "enseignant_nom")
+    private String enseignantNom;
+
+    @Column(name = "intervenant_nom", nullable = false)
+    private String intervenantNom;
+
+    @Column(name = "intervenant_entreprise")
+    private String intervenantEntreprise;
+
+    private String secteur;
+
+    @Column(name = "seance_titre")
+    private String seanceTitre;
+
+    @Column(name = "rencontre_id")
+    private Long rencontreId;
+
+    @Column(name = "evaluation_id")
+    private Long evaluationId;
+
+    @Column(name = "eleves_touches")
+    @Builder.Default
+    private Integer elevesTouches = 0;
+
+    @Column(name = "message_gratitude", columnDefinition = "TEXT", nullable = false)
+    private String messageGratitude;
+
+    @Column(name = "mot_des_eleves", columnDefinition = "TEXT")
+    private String motDesEleves;
+
+    @Column(name = "motif_palette")
+    @Builder.Default
+    private String motifPalette = "terracotta";
+
+    @Column(name = "date_envoi")
+    private LocalDateTime dateEnvoi;
+}

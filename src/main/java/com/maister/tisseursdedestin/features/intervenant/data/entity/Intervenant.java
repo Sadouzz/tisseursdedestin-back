@@ -37,6 +37,14 @@ public class Intervenant extends BaseEntity {
     @Column(columnDefinition = "TEXT")
     private String bio;
 
+    /** « Pourquoi je transmets » — La Chaîne de Transmission. */
+    @Column(name = "pourquoi_je_transmets", columnDefinition = "TEXT")
+    private String pourquoiJeTransmets;
+
+    /** « Qui vous a tendu la main ? » */
+    @Column(name = "personne_inspirante")
+    private String personneInspirante;
+
     @Column(name = "competences_declarees", columnDefinition = "TEXT")
     private String competencesDeclarees;
 

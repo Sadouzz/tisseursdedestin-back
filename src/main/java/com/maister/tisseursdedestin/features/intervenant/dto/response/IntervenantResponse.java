@@ -18,6 +18,8 @@ public record IntervenantResponse(
         String ville,
         String avatarUrl,
         String bio,
+        String pourquoiJeTransmets,
+        String personneInspirante,
         String competencesDeclarees,
         String objectifSeance,
         String etape1Accroche,
@@ -46,6 +48,8 @@ public record IntervenantResponse(
                 .ville(i.getVille())
                 .avatarUrl(i.getAvatarUrl())
                 .bio(i.getBio())
+                .pourquoiJeTransmets(i.getPourquoiJeTransmets())
+                .personneInspirante(i.getPersonneInspirante())
                 .competencesDeclarees(i.getCompetencesDeclarees())
                 .objectifSeance(i.getObjectifSeance())
                 .etape1Accroche(i.getEtape1Accroche())
