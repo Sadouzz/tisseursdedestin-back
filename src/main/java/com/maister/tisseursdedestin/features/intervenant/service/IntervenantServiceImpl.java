@@ -56,6 +56,8 @@ public class IntervenantServiceImpl implements IntervenantService {
                 .ville(request.ville())
                 .avatarUrl(resolveDefaultAvatar(request.avatarUrl(), prenom + " " + nom))
                 .bio(request.bio())
+                .pourquoiJeTransmets(request.pourquoiJeTransmets())
+                .personneInspirante(request.personneInspirante())
                 .competencesDeclarees(request.competencesDeclarees())
                 .objectifSeance(request.objectifSeance())
                 .etape1Accroche(request.etape1Accroche())
@@ -105,6 +107,8 @@ public class IntervenantServiceImpl implements IntervenantService {
             intervenant.setAvatarUrl(request.avatarUrl().isBlank() ? null : request.avatarUrl());
         }
         if (request.bio() != null) intervenant.setBio(request.bio());
+        if (request.pourquoiJeTransmets() != null) intervenant.setPourquoiJeTransmets(request.pourquoiJeTransmets());
+        if (request.personneInspirante() != null) intervenant.setPersonneInspirante(request.personneInspirante());
         if (request.competencesDeclarees() != null) intervenant.setCompetencesDeclarees(request.competencesDeclarees());
         if (request.objectifSeance() != null) intervenant.setObjectifSeance(request.objectifSeance());
         if (request.etape1Accroche() != null) intervenant.setEtape1Accroche(request.etape1Accroche());

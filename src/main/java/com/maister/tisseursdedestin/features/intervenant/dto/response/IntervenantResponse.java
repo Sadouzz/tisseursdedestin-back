@@ -30,8 +30,7 @@ public record IntervenantResponse(
         boolean fichePubliee,
         StatutValidationIntervenant statutValidation,
         LocalDateTime createdAt,
-        LocalDateTime updatedAt
-) {
+        LocalDateTime updatedAt) {
     public static IntervenantResponse from(Intervenant i) {
         if (i == null) {
             return null;

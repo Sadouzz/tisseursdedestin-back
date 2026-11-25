@@ -13,7 +13,11 @@ import com.maister.tisseursdedestin.features.ecole.data.enums.StatutValidationEc
 import com.maister.tisseursdedestin.features.ecole.repository.EcoleRepository;
 import com.maister.tisseursdedestin.features.eleve.data.entity.Eleve;
 import com.maister.tisseursdedestin.features.eleve.repository.EleveRepository;
+import com.maister.tisseursdedestin.features.evaluation.data.entity.Evaluation;
+import com.maister.tisseursdedestin.features.evaluation.repository.EvaluationRepository;
 import com.maister.tisseursdedestin.features.intervenant.data.entity.Intervenant;
+import com.maister.tisseursdedestin.features.jerejef.data.entity.CarteJerejef;
+import com.maister.tisseursdedestin.features.jerejef.repository.CarteJerejefRepository;
 import com.maister.tisseursdedestin.features.intervenant.data.enums.StatutValidationIntervenant;
 import com.maister.tisseursdedestin.features.intervenant.repository.IntervenantRepository;
 import com.maister.tisseursdedestin.features.notification.data.entity.Notification;
@@ -36,7 +40,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 
-@Component
+//@Component
 @RequiredArgsConstructor
 public class DataInitializer implements CommandLineRunner {
 
@@ -48,6 +52,8 @@ public class DataInitializer implements CommandLineRunner {
     private final DemandeRepository demandeRepository;
     private final RencontreRepository rencontreRepository;
     private final EleveRepository eleveRepository;
+    private final EvaluationRepository evaluationRepository;
+    private final CarteJerejefRepository carteJerejefRepository;
     private final NotificationRepository notificationRepository;
     private final PasswordEncoder passwordEncoder;
     private final JdbcTemplate jdbcTemplate;
@@ -201,7 +207,9 @@ public class DataInitializer implements CommandLineRunner {
             ));
         }
 
-        // Assure une photo de profil par défaut à tout intervenant déjà présent en base sans avatar
+        syncExistingUsersToDomainEntities();
+
+        // Assure photo de profil et histoire de transmission par défaut aux intervenants déjà en base
         List<String> defaultAvatars = List.of(
                 "/images/editorial/atelier-telecom.jpg",
                 "/images/editorial/atelier-finance.jpg",
@@ -210,15 +218,37 @@ public class DataInitializer implements CommandLineRunner {
                 "/images/editorial/atelier-droit.jpg"
         );
         List<Intervenant> allIntervenants = intervenantRepository.findAll();
-        boolean updatedAvatars = false;
+        boolean updatedIntervenants = false;
         for (int idx = 0; idx < allIntervenants.size(); idx++) {
             Intervenant inter = allIntervenants.get(idx);
             if (inter.getAvatarUrl() == null || inter.getAvatarUrl().isBlank()) {
                 inter.setAvatarUrl(defaultAvatars.get(idx % defaultAvatars.size()));
-                updatedAvatars = true;
+                updatedIntervenants = true;
+            }
+            if (inter.getPourquoiJeTransmets() == null || inter.getPourquoiJeTransmets().isBlank()) {
+                String nomLower = (inter.getNom() != null ? inter.getNom() : "").toLowerCase();
+                if (nomLower.contains("ndiaye")) {
+                    inter.setPersonneInspirante("M. Mamadou Diop · Professeur de maths à Kaolack");
+                    inter.setPourquoiJeTransmets("En 3e à Kaolack, un professeur de maths m'a parlé d'ingénierie télécom. Aujourd'hui je rends ce qu'on m'a donné.");
+                } else if (nomLower.contains("sow")) {
+                    inter.setPersonneInspirante("Ma tante Astou · Commerçante à Saint-Louis");
+                    inter.setPourquoiJeTransmets("À Saint-Louis, ma tante tenait ses carnets de comptes chaque soir avec moi. C'est elle qui m'a donné le goût d'une finance utile.");
+                } else if (nomLower.contains("faye")) {
+                    inter.setPersonneInspirante("M. Saliou Ndiaye · Infirmier-chef à Thiès");
+                    inter.setPourquoiJeTransmets("Au dispensaire de Thiès, un infirmier-chef m'a laissé observer ses gardes en Première. Une phrase de lui a suffi pour que j'ose médecine.");
+                } else if (nomLower.contains("diop")) {
+                    inter.setPersonneInspirante("Mme Khady Ba · Conseillère agricole à Tambacounda");
+                    inter.setPourquoiJeTransmets("Enfant à Tambacounda, une ingénieure venue conseiller le champ familial m'a prouvé que la science pouvait nourrir nos terroirs.");
+                } else if (nomLower.contains("gaye")) {
+                    inter.setPersonneInspirante("Mme Ndèye Seck · Professeure de français à Ziguinchor");
+                    inter.setPourquoiJeTransmets("En Seconde à Ziguinchor, ma professeure de français m'a inscrit au club d'éloquence alors que je n'osais jamais lever la main.");
+                } else {
+                    inter.setPourquoiJeTransmets("Au lycée, un aîné a pris le temps d'éclairer ma voie. Aujourd'hui je rends ce qu'on m'a transmis.");
+                }
+                updatedIntervenants = true;
             }
         }
-        if (updatedAvatars) {
+        if (updatedIntervenants) {
             intervenantRepository.saveAll(allIntervenants);
         }
 
@@ -557,6 +587,113 @@ public class DataInitializer implements CommandLineRunner {
             ));
         }
 
+        if (evaluationRepository.count() == 0) {
+            evaluationRepository.saveAll(List.of(
+                    Evaluation.builder()
+                            .ecoleNom("Lycée Seydina Limamou Laye")
+                            .intervenantNom("M. Baila Ndiaye")
+                            .seanceTitre("Réseaux mobiles et cybersécurité au quotidien")
+                            .auteurRole("ECOLE")
+                            .note(5)
+                            .clarte(5)
+                            .competencesTransmises("Fonctionnement d'une antenne-relais;Détection des arnaques Mobile Money;Filières ingénieur télécoms")
+                            .retourEleve("J'ai compris comment un appel passe d'un téléphone à l'autre et quelles études choisir après mon bac S2.")
+                            .pisteOrientation("Ingénierie réseaux & télécoms")
+                            .contenu("Atelier très vivant avec démonstration concrète, 28 élèves captivés.")
+                            .dateEvaluation(LocalDateTime.of(2026, 11, 12, 12, 0))
+                            .build(),
+                    Evaluation.builder()
+                            .ecoleNom("Lycée Blaise Diagne")
+                            .intervenantNom("Dr Ibrahima Faye")
+                            .seanceTitre("Les gestes qui sauvent et le métier de soignant")
+                            .auteurRole("ECOLE")
+                            .note(5)
+                            .clarte(5)
+                            .competencesTransmises("Massage cardiaque & PLS;Chaîne des secours à Dakar;Parcours médecine et sciences infirmières")
+                            .retourEleve("Pratiquer les gestes d'urgence avec un vrai médecin urgentiste m'a donné le déclic pour les études de santé.")
+                            .pisteOrientation("Médecine & soins infirmiers")
+                            .contenu("30 élèves formés aux premiers gestes qui sauvent.")
+                            .dateEvaluation(LocalDateTime.of(2026, 11, 9, 16, 0))
+                            .build(),
+                    Evaluation.builder()
+                            .ecoleNom("Lycée John F. Kennedy")
+                            .intervenantNom("Me Cheikh Gaye")
+                            .seanceTitre("Plaider, négocier : le métier d'avocat")
+                            .auteurRole("ECOLE")
+                            .note(5)
+                            .clarte(5)
+                            .competencesTransmises("Structurer une plaidoirie;Écoute contradictoire;Études de droit au Sénégal")
+                            .retourEleve("J'ai découvert qu'argumenter avec calme est plus fort que parler fort.")
+                            .pisteOrientation("Droit des affaires & magistrature")
+                            .contenu("Simulation d'audience remarquable avec les élèves de Terminale L.")
+                            .dateEvaluation(LocalDateTime.of(2026, 11, 14, 11, 30))
+                            .build(),
+                    Evaluation.builder()
+                            .ecoleNom("Université Cheikh Anta Diop · ESP Dakar")
+                            .intervenantNom("Mme Awa Diop")
+                            .seanceTitre("Cultiver demain : agrotech et souveraineté alimentaire")
+                            .auteurRole("ECOLE")
+                            .note(5)
+                            .clarte(5)
+                            .competencesTransmises("Irrigation intelligente au Sahel;Transformation locale;Entrepreneuriat agricole")
+                            .retourEleve("L'agronomie mêle sciences, capteurs et impact direct sur nos terroirs.")
+                            .pisteOrientation("Génie agronomique & agro-industrie")
+                            .contenu("Échange très riche avec les étudiants ingénieurs sur les débouchés agricoles.")
+                            .dateEvaluation(LocalDateTime.of(2026, 11, 16, 15, 30))
+                            .build()
+            ));
+        }
+
+        if (carteJerejefRepository.count() == 0) {
+            carteJerejefRepository.saveAll(List.of(
+                    CarteJerejef.builder()
+                            .ecoleNom("Lycée Seydina Limamou Laye")
+                            .ville("Guédiawaye")
+                            .classeLabel("Terminale S2")
+                            .enseignantNom("Mme Hélène Lemare · Référente orientation")
+                            .intervenantNom("M. Baila Ndiaye")
+                            .intervenantEntreprise("Orange")
+                            .secteur("Numérique")
+                            .seanceTitre("Réseaux mobiles et cybersécurité au quotidien")
+                            .elevesTouches(19)
+                            .messageGratitude("La Terminale S2 du Lycée Seydina Limamou Laye vous dit Jërëjëf M. Ndiaye ! Grâce à vous, 19 élèves ont découvert un métier qu'ils n'osaient pas imaginer.")
+                            .motDesEleves("Revenez quand vous voulez au lycée, la maquette d'antenne-relais nous a tous marqués ! — Fatou & Moussa, délégués")
+                            .motifPalette("terracotta")
+                            .dateEnvoi(LocalDateTime.of(2026, 11, 13, 14, 20))
+                            .build(),
+                    CarteJerejef.builder()
+                            .ecoleNom("Lycée Blaise Diagne")
+                            .ville("Dakar")
+                            .classeLabel("Première S1")
+                            .enseignantNom("M. Ousmane Diouf · Professeur principal")
+                            .intervenantNom("M. Baila Ndiaye")
+                            .intervenantEntreprise("Orange")
+                            .secteur("Numérique")
+                            .seanceTitre("Architecture d'un réseau mobile & prévention des arnaques")
+                            .elevesTouches(24)
+                            .messageGratitude("La Première S1 du Lycée Blaise Diagne vous dit Jërëjëf M. Ndiaye ! Grâce à votre patience et vos exemples concrets, 24 élèves voient désormais les sciences autrement.")
+                            .motDesEleves("Merci d'avoir répondu à toutes nos questions sur les études d'ingénieur à Dakar !")
+                            .motifPalette("oasis")
+                            .dateEnvoi(LocalDateTime.of(2026, 11, 7, 16, 45))
+                            .build(),
+                    CarteJerejef.builder()
+                            .ecoleNom("Lycée John F. Kennedy")
+                            .ville("Dakar")
+                            .classeLabel("Terminale L1")
+                            .enseignantNom("Mme Aïssatou Fall · Censeure")
+                            .intervenantNom("Me Cheikh Gaye")
+                            .intervenantEntreprise("Barreau de Dakar")
+                            .secteur("Droit")
+                            .seanceTitre("Plaider, négocier : le métier d'avocat")
+                            .elevesTouches(18)
+                            .messageGratitude("La Terminale L1 du Lycée John F. Kennedy vous dit Jërëjëf Me Gaye ! Grâce à vous, 18 élèves ont osé prendre la parole et défendre un dossier avec assurance.")
+                            .motDesEleves("Votre conseil « convaincre sans élever la voix » est affiché dans notre salle de classe.")
+                            .motifPalette("palme")
+                            .dateEnvoi(LocalDateTime.of(2026, 11, 15, 10, 30))
+                            .build()
+            ));
+        }
+
         if (notificationRepository.count() == 0) {
             LocalDateTime now = LocalDateTime.now();
             notificationRepository.saveAll(List.of(
@@ -639,6 +776,8 @@ public class DataInitializer implements CommandLineRunner {
     private void ensureAvatarColumnsAreText() {
         List<String> ddlFixes = List.of(
                 "ALTER TABLE ecoles ADD COLUMN IF NOT EXISTS invitation_token VARCHAR(255)",
+                "ALTER TABLE intervenants ADD COLUMN IF NOT EXISTS pourquoi_je_transmets TEXT",
+                "ALTER TABLE intervenants ADD COLUMN IF NOT EXISTS personne_inspirante VARCHAR(255)",
                 "ALTER TABLE ecoles ADD COLUMN IF NOT EXISTS invitation_expires_at TIMESTAMP",
                 "ALTER TABLE ecoles ADD COLUMN IF NOT EXISTS compte_active BOOLEAN NOT NULL DEFAULT FALSE",
                 "ALTER TABLE eleves ADD COLUMN IF NOT EXISTS est_mineur BOOLEAN NOT NULL DEFAULT TRUE",
@@ -702,6 +841,61 @@ public class DataInitializer implements CommandLineRunner {
                     .statutValidation(StatutValidation.VALIDE)
                     .enabled(true)
                     .build());
+        }
+    }
+
+    private void syncExistingUsersToDomainEntities() {
+        List<Intervenant> allIntervenants = intervenantRepository.findAll();
+        List<Ecole> allEcoles = ecoleRepository.findAll();
+        for (User u : userRepository.findAll()) {
+            if (u.getEmail() == null || u.getEmail().isBlank()) continue;
+            String email = u.getEmail().trim().toLowerCase();
+            if (u.getRole() == Role.INTERVENANT) {
+                boolean found = allIntervenants.stream()
+                        .anyMatch(i -> i.getEmail() != null && i.getEmail().equalsIgnoreCase(email));
+                if (!found) {
+                    intervenantRepository.save(Intervenant.builder()
+                            .prenom(u.getFirstName() != null ? u.getFirstName().trim() : "")
+                            .nom(u.getLastName() != null ? u.getLastName().trim() : "")
+                            .email(email)
+                            .metier("Intervenant professionnel")
+                            .secteur("Numérique")
+                            .ville("Dakar")
+                            .avatarUrl(u.getAvatarUrl() != null && !u.getAvatarUrl().isBlank()
+                                    ? u.getAvatarUrl()
+                                    : "/images/editorial/atelier-telecom.jpg")
+                            .niveauCible("Première")
+                            .effectifMax(30)
+                            .fichePubliee(true)
+                            .statutValidation(u.getStatutValidation() == StatutValidation.VALIDE
+                                    ? StatutValidationIntervenant.VALIDE
+                                    : StatutValidationIntervenant.EN_ATTENTE)
+                            .build());
+                }
+            } else if (u.getRole() == Role.ECOLE) {
+                boolean found = allEcoles.stream()
+                        .anyMatch(e -> e.getEmailContact() != null && e.getEmailContact().equalsIgnoreCase(email));
+                if (!found) {
+                    String full = ((u.getFirstName() != null ? u.getFirstName() : "") + " "
+                            + (u.getLastName() != null ? u.getLastName() : "")).trim();
+                    ecoleRepository.save(Ecole.builder()
+                            .nom(u.getLastName() != null && !u.getLastName().isBlank()
+                                    ? u.getLastName().trim()
+                                    : "Établissement partenaire")
+                            .ville("Dakar")
+                            .nomReferent(full)
+                            .emailContact(email)
+                            .telephone(u.getPhone())
+                            .notifRappelJ2(true)
+                            .notifReponseIntervenant(true)
+                            .notifResumeHebdo(false)
+                            .compteActive(true)
+                            .statutValidation(u.getStatutValidation() == StatutValidation.VALIDE
+                                    ? StatutValidationEcole.VALIDE
+                                    : StatutValidationEcole.EN_ATTENTE)
+                            .build());
+                }
+            }
         }
     }
 }
