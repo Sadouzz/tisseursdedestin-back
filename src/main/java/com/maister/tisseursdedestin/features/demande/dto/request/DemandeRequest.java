@@ -20,5 +20,9 @@ public record DemandeRequest(
 
         String message,
 
-        StatutDemande statut
+        StatutDemande statut,
+
+        Long rencontreId,
+
+        String intervenantNom
 ) {}

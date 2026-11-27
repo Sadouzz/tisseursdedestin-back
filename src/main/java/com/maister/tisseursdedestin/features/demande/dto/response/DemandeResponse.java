@@ -16,6 +16,8 @@ public record DemandeResponse(
         LocalDate dateSouhaitee,
         String message,
         StatutDemande statut,
+        Long rencontreId,
+        String intervenantNom,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
 ) {
@@ -31,6 +33,8 @@ public record DemandeResponse(
                 .dateSouhaitee(d.getDateSouhaitee())
                 .message(d.getMessage())
                 .statut(d.getStatut())
+                .rencontreId(d.getRencontreId())
+                .intervenantNom(d.getIntervenantNom())
                 .createdAt(d.getCreatedAt())
                 .updatedAt(d.getUpdatedAt())
                 .build();

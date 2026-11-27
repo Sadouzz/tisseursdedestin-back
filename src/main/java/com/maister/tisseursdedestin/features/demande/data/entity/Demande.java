@@ -32,6 +32,14 @@ public class Demande extends BaseEntity {
     @Column(columnDefinition = "TEXT")
     private String message;
 
+    /** Rencontre créée lors de la réservation : sa validation suit celle de la demande. */
+    @Column(name = "rencontre_id")
+    private Long rencontreId;
+
+    /** Intervenant sollicité par l'école (nom affiché, ex. « Baila Ndiaye »). */
+    @Column(name = "intervenant_nom")
+    private String intervenantNom;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     @Builder.Default

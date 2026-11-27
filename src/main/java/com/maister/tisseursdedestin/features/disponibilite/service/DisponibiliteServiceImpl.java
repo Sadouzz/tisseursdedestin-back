@@ -6,7 +6,11 @@ import com.maister.tisseursdedestin.features.disponibilite.dto.request.Disponibi
 import com.maister.tisseursdedestin.features.disponibilite.dto.response.DisponibiliteResponse;
 import com.maister.tisseursdedestin.features.disponibilite.repository.DisponibiliteRepository;
 import com.maister.tisseursdedestin.shared.exception.ResourceNotFoundException;
+import com.maister.tisseursdedestin.features.user.data.entity.User;
+import com.maister.tisseursdedestin.features.user.data.enums.Role;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -31,7 +35,7 @@ public class DisponibiliteServiceImpl implements DisponibiliteService {
                 .heureFin(request.heureFin())
                 .dureeMinutes(request.dureeMinutes() != null ? request.dureeMinutes() : 90)
                 .format(request.format() != null ? request.format() : "Présentiel")
-                .intervenantNom(request.intervenantNom() != null ? request.intervenantNom() : "M. Baila Ndiaye")
+                .intervenantNom(resolveIntervenantNom(request.intervenantNom()))
                 .ecoleNom(request.ecoleNom())
                 .nombreEleves(request.nombreEleves())
                 .estPassee(request.estPassee() != null && request.estPassee())
@@ -53,6 +57,22 @@ public class DisponibiliteServiceImpl implements DisponibiliteService {
                 .statut(request.statut() != null ? request.statut() : StatutDisponibilite.LIBRE)
                 .build();
         return DisponibiliteResponse.from(disponibiliteRepository.save(disponibilite));
+    }
+
+    /**
+     * Le créneau porte le nom de la personne qui le publie : nom fourni, sinon l'intervenant
+     * authentifié. Jamais de nom d'un autre intervenant par défaut.
+     */
+    private String resolveIntervenantNom(String provided) {
+        if (provided != null && !provided.isBlank()) {
+            return provided.trim();
+        }
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.getPrincipal() instanceof User user && user.getRole() == Role.INTERVENANT) {
+            String fullName = user.getFullName();
+            if (!fullName.isBlank()) return fullName;
+        }
+        return "Intervenant";
     }
 
     @Override

@@ -133,29 +133,44 @@ public class DashboardServiceImpl implements DashboardService {
                 .filter(i -> email != null && i.getEmail() != null
                         && i.getEmail().equalsIgnoreCase(email))
                 .findFirst()
-                .orElse(intervenants.isEmpty() ? null : intervenants.get(0));
-
-        List<Demande> demandes = demandeRepository.findAll();
-        DemandeResponse demandeActive = demandes.isEmpty() ? null : DemandeResponse.from(demandes.get(0));
+                // Jamais la fiche d'un autre intervenant : sans fiche, le tableau de bord reste vide.
+                .orElse(null);
 
         List<Disponibilite> dispos = disponibiliteRepository.findAll();
-        String lastName = current != null && current.getNom() != null ? current.getNom() : "";
+        String lastName = current != null && current.getNom() != null ? current.getNom().trim().toLowerCase() : "";
+
+        // Demande d'école adressée à CET intervenant (nom enregistré, ou cité dans le message pour les anciennes).
+        DemandeResponse demandeActive = demandeRepository.findAll().stream()
+                .filter(d -> !lastName.isEmpty())
+                .filter(d -> {
+                    String target = d.getIntervenantNom() != null ? d.getIntervenantNom() : d.getMessage();
+                    return target != null && target.toLowerCase().contains(lastName);
+                })
+                .sorted((a, b) -> Long.compare(b.getId(), a.getId()))
+                .findFirst()
+                .map(DemandeResponse::from)
+                .orElse(null);
+        java.util.function.Predicate<Disponibilite> isMine = d -> !lastName.isEmpty()
+                && d.getIntervenantNom() != null
+                && d.getIntervenantNom().toLowerCase().contains(lastName);
 
         List<DisponibiliteResponse> prochains = dispos.stream()
                 .filter(d -> !d.isEstPassee())
-                .filter(d -> lastName.isEmpty() || (d.getIntervenantNom() != null && d.getIntervenantNom().contains(lastName)))
+                .filter(isMine)
                 .limit(3)
                 .map(DisponibiliteResponse::from)
                 .toList();
 
         DisponibiliteResponse aEvaluer = dispos.stream()
                 .filter(d -> d.isEstPassee() && d.getNoteEvaluation() == null)
+                .filter(isMine)
                 .findFirst()
                 .map(DisponibiliteResponse::from)
                 .orElse(null);
 
         List<DisponibiliteResponse> evaluees = dispos.stream()
                 .filter(d -> d.isEstPassee() && d.getNoteEvaluation() != null)
+                .filter(isMine)
                 .map(DisponibiliteResponse::from)
                 .toList();
 
