@@ -32,7 +32,7 @@ public class IntervenantController {
 
     @PostMapping("/entreprise-batch")
     @Operation(summary = "Ajouter plusieurs intervenants rattachés à une même entreprise")
-    public ResponseEntity<List<IntervenantResponse>> createEntrepriseBatch(
+    public ResponseEntity<List<IntervenantResponse>> createBatchForEntreprise(
             @RequestBody @Valid IntervenantBatchRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(intervenantService.createBatchForEntreprise(request));
     }
