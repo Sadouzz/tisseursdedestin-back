@@ -26,9 +26,13 @@ import com.maister.tisseursdedestin.features.rencontre.data.entity.Rencontre;
 import com.maister.tisseursdedestin.features.rencontre.data.enums.StatutRencontre;
 import com.maister.tisseursdedestin.features.rencontre.dto.response.RencontreResponse;
 import com.maister.tisseursdedestin.features.rencontre.repository.RencontreRepository;
+import com.maister.tisseursdedestin.features.user.data.entity.User;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.text.Normalizer;
 import java.util.*;
 
 @Service
@@ -92,20 +96,47 @@ public class DashboardServiceImpl implements DashboardService {
 
     @Override
     public EcoleDashboardResponse getEcoleDashboard(String email) {
+        User authUser = getAuthenticatedUser();
+        String effectiveEmail = (email != null && !email.isBlank())
+                ? email.trim()
+                : (authUser != null ? authUser.getEmail() : null);
+
         List<Ecole> ecoles = ecoleRepository.findAll();
         Ecole currentEcole = ecoles.stream()
-                .filter(e -> email != null && e.getEmailContact() != null
-                        && e.getEmailContact().equalsIgnoreCase(email))
+                .filter(e -> effectiveEmail != null && e.getEmailContact() != null
+                        && e.getEmailContact().equalsIgnoreCase(effectiveEmail))
                 .findFirst()
-                .orElse(ecoles.isEmpty() ? null : ecoles.get(0));
+                .orElseGet(() -> {
+                    if (authUser == null) return null;
+                    String fullName = normalizeName(authUser.getFullName());
+                    if (fullName.isEmpty()) return null;
+                    return ecoles.stream()
+                            .filter(e -> normalizeName(e.getNomReferent()).equals(fullName))
+                            .findFirst()
+                            .orElse(null);
+                });
+
+        EcoleResponse ecoleDto = currentEcole != null
+                ? EcoleResponse.from(currentEcole)
+                : (authUser != null
+                        ? EcoleResponse.builder()
+                                .nom(authUser.getFullName().isBlank() ? "Mon établissement" : "Établissement · " + authUser.getFullName())
+                                .nomReferent(authUser.getFullName())
+                                .emailContact(authUser.getEmail())
+                                .telephone(authUser.getPhone())
+                                .avatarUrl(authUser.getAvatarUrl())
+                                .build()
+                        : null);
 
         List<Eleve> eleves = eleveRepository.findAll();
         long elevesAvecAccord = eleves.stream()
                 .filter(Eleve::isConsentementOk)
                 .count();
 
+        String targetSchoolName = currentEcole != null ? currentEcole.getNom() : null;
         List<RencontreResponse> prochaines = rencontreRepository.findAll().stream()
                 .filter(r -> r.getStatutValidation() != StatutRencontre.ANNULEE)
+                .filter(r -> targetSchoolName != null && sameSchool(r.getEcoleNom(), targetSchoolName))
                 .limit(3)
                 .map(RencontreResponse::from)
                 .toList();
@@ -117,7 +148,7 @@ public class DashboardServiceImpl implements DashboardService {
                 .toList();
 
         return EcoleDashboardResponse.builder()
-                .ecole(currentEcole != null ? EcoleResponse.from(currentEcole) : null)
+                .ecole(ecoleDto)
                 .totalEleves(eleves.size())
                 .elevesAvecAccord(elevesAvecAccord)
                 .elevesEnAttenteAccord(Math.max(0, eleves.size() - elevesAvecAccord))
@@ -128,31 +159,63 @@ public class DashboardServiceImpl implements DashboardService {
 
     @Override
     public IntervenantDashboardResponse getIntervenantDashboard(String email) {
+        User authUser = getAuthenticatedUser();
+        String effectiveEmail = (email != null && !email.isBlank())
+                ? email.trim()
+                : (authUser != null ? authUser.getEmail() : null);
+
         List<Intervenant> intervenants = intervenantRepository.findAll();
         Intervenant current = intervenants.stream()
-                .filter(i -> email != null && i.getEmail() != null
-                        && i.getEmail().equalsIgnoreCase(email))
+                .filter(i -> effectiveEmail != null && i.getEmail() != null
+                        && i.getEmail().equalsIgnoreCase(effectiveEmail))
                 .findFirst()
-                // Jamais la fiche d'un autre intervenant : sans fiche, le tableau de bord reste vide.
-                .orElse(null);
+                .orElseGet(() -> {
+                    if (authUser == null) return null;
+                    String f = normalizeName(authUser.getFirstName());
+                    String l = normalizeName(authUser.getLastName());
+                    if (f.isEmpty() || l.isEmpty()) return null;
+                    return intervenants.stream()
+                            .filter(i -> normalizeName(i.getPrenom()).equals(f) && normalizeName(i.getNom()).equals(l))
+                            .findFirst()
+                            .orElse(null);
+                });
+
+        String myPrenom = current != null ? current.getPrenom() : (authUser != null ? authUser.getFirstName() : "");
+        String myNom = current != null ? current.getNom() : (authUser != null ? authUser.getLastName() : "");
+
+        IntervenantResponse intervenantDto = current != null
+                ? IntervenantResponse.from(current)
+                : (authUser != null
+                        ? IntervenantResponse.builder()
+                                .prenom(authUser.getFirstName())
+                                .nom(authUser.getLastName())
+                                .email(authUser.getEmail())
+                                .avatarUrl(authUser.getAvatarUrl())
+                                .build()
+                        : null);
 
         List<Disponibilite> dispos = disponibiliteRepository.findAll();
-        String lastName = current != null && current.getNom() != null ? current.getNom().trim().toLowerCase() : "";
 
-        // Demande d'école adressée à CET intervenant (nom enregistré, ou cité dans le message pour les anciennes).
+        // Demande d'école adressée à CET intervenant uniquement (prénom + nom vérifiés pour éviter toute collision de patronyme).
         DemandeResponse demandeActive = demandeRepository.findAll().stream()
-                .filter(d -> !lastName.isEmpty())
                 .filter(d -> {
-                    String target = d.getIntervenantNom() != null ? d.getIntervenantNom() : d.getMessage();
-                    return target != null && target.toLowerCase().contains(lastName);
+                    if (d.getIntervenantNom() != null && !d.getIntervenantNom().isBlank()) {
+                        return speakerMatches(d.getIntervenantNom(), myPrenom, myNom);
+                    }
+                    return containsFullSpeakerInMessage(d.getMessage(), myPrenom, myNom);
                 })
-                .sorted((a, b) -> Long.compare(b.getId(), a.getId()))
+                .sorted((a, b) -> {
+                    boolean aPending = a.getStatut() == StatutDemande.EN_ATTENTE || a.getStatut() == StatutDemande.EN_COURS;
+                    boolean bPending = b.getStatut() == StatutDemande.EN_ATTENTE || b.getStatut() == StatutDemande.EN_COURS;
+                    if (aPending != bPending) return aPending ? -1 : 1;
+                    return Long.compare(b.getId(), a.getId());
+                })
                 .findFirst()
                 .map(DemandeResponse::from)
                 .orElse(null);
-        java.util.function.Predicate<Disponibilite> isMine = d -> !lastName.isEmpty()
-                && d.getIntervenantNom() != null
-                && d.getIntervenantNom().toLowerCase().contains(lastName);
+
+        java.util.function.Predicate<Disponibilite> isMine = d ->
+                speakerMatches(d.getIntervenantNom(), myPrenom, myNom);
 
         List<DisponibiliteResponse> prochains = dispos.stream()
                 .filter(d -> !d.isEstPassee())
@@ -176,7 +239,7 @@ public class DashboardServiceImpl implements DashboardService {
 
         Map<Integer, Integer> monthCounts = new HashMap<>();
         for (Disponibilite d : dispos) {
-            if (d.getDate() != null) {
+            if (isMine.test(d) && d.getDate() != null) {
                 int m = d.getDate().getMonthValue();
                 monthCounts.merge(m, 1, Integer::sum);
             }
@@ -214,7 +277,7 @@ public class DashboardServiceImpl implements DashboardService {
                 .toList();
 
         return IntervenantDashboardResponse.builder()
-                .intervenant(current != null ? IntervenantResponse.from(current) : null)
+                .intervenant(intervenantDto)
                 .demandeActive(demandeActive)
                 .prochainsCreneaux(prochains)
                 .seanceAEvaluer(aEvaluer)
@@ -261,5 +324,53 @@ public class DashboardServiceImpl implements DashboardService {
                 .repartitionSecteurs(repartition)
                 .dernieresRencontres(rencontres.stream().map(RencontreResponse::from).toList())
                 .build();
+    }
+
+    private User getAuthenticatedUser() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.getPrincipal() instanceof User user) {
+            return user;
+        }
+        return null;
+    }
+
+    private static String normalizeName(String raw) {
+        if (raw == null) return "";
+        String decomposed = Normalizer.normalize(raw, Normalizer.Form.NFD)
+                .replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
+        return decomposed.toLowerCase()
+                .replaceFirst("^(m|mme|mlle|dr|me|pr)\\.?\\s+", "")
+                .replaceAll("\\s+", " ")
+                .trim();
+    }
+
+    private static boolean speakerMatches(String speaker, String prenom, String nom) {
+        String s = normalizeName(speaker);
+        String last = normalizeName(nom);
+        if (s.isEmpty() || last.isEmpty()) return false;
+        List<String> tokens = Arrays.asList(s.split(" "));
+        if (!tokens.contains(last) && !s.contains(last)) return false;
+        String first = normalizeName(prenom);
+        if (first.isEmpty()) return true;
+        List<String> others = tokens.stream().filter(t -> !t.equals(last) && !last.contains(t)).toList();
+        return others.isEmpty() || others.stream().anyMatch(t -> t.equals(first) || first.startsWith(t));
+    }
+
+    private static boolean containsFullSpeakerInMessage(String message, String prenom, String nom) {
+        String msg = normalizeName(message);
+        String last = normalizeName(nom);
+        String first = normalizeName(prenom);
+        if (msg.isEmpty() || last.isEmpty()) return false;
+        if (!first.isEmpty()) {
+            return msg.contains(first + " " + last) || (msg.contains(first) && msg.contains(last));
+        }
+        return msg.contains(last);
+    }
+
+    private static boolean sameSchool(String a, String b) {
+        if (a == null || b == null) return false;
+        String ka = normalizeName(a.split(",")[0]);
+        String kb = normalizeName(b.split(",")[0]);
+        return !ka.isEmpty() && !kb.isEmpty() && (ka.equals(kb) || ka.contains(kb) || kb.contains(ka));
     }
 }

@@ -1,5 +1,13 @@
 package com.maister.tisseursdedestin.features.rencontre.service;
 
+import com.maister.tisseursdedestin.features.demande.data.entity.Demande;
+import com.maister.tisseursdedestin.features.demande.data.enums.StatutDemande;
+import com.maister.tisseursdedestin.features.demande.repository.DemandeRepository;
+import com.maister.tisseursdedestin.features.disponibilite.data.entity.Disponibilite;
+import com.maister.tisseursdedestin.features.disponibilite.data.enums.StatutDisponibilite;
+import com.maister.tisseursdedestin.features.disponibilite.repository.DisponibiliteRepository;
+import com.maister.tisseursdedestin.features.notification.dto.request.NotificationRequest;
+import com.maister.tisseursdedestin.features.notification.service.NotificationService;
 import com.maister.tisseursdedestin.features.rencontre.data.entity.Rencontre;
 import com.maister.tisseursdedestin.features.rencontre.data.enums.StatutRencontre;
 import com.maister.tisseursdedestin.features.rencontre.dto.request.RencontreRequest;
@@ -21,6 +29,9 @@ import java.util.List;
 public class RencontreServiceImpl implements RencontreService {
 
     private final RencontreRepository rencontreRepository;
+    private final NotificationService notificationService;
+    private final DemandeRepository demandeRepository;
+    private final DisponibiliteRepository disponibiliteRepository;
 
     @Transactional
     @Override
@@ -35,7 +46,7 @@ public class RencontreServiceImpl implements RencontreService {
                 .nombrePlaces(request.nombrePlaces() != null ? request.nombrePlaces() : 15)
                 .intervenantNom(request.intervenantNom())
                 .organisation(request.organisation())
-                .ecoleNom(request.ecoleNom() != null ? request.ecoleNom() : "Lycée Seydina Limamou Laye")
+                .ecoleNom(request.ecoleNom() != null && !request.ecoleNom().isBlank() ? request.ecoleNom().trim() : "Établissement partenaire")
                 .secteur(request.secteur() != null ? request.secteur() : "Numérique")
                 .format(request.format() != null ? request.format() : "Présentiel")
                 .lieu(request.lieu())
@@ -75,6 +86,8 @@ public class RencontreServiceImpl implements RencontreService {
     public RencontreResponse update(Long id, RencontreRequest request) {
         Rencontre rencontre = rencontreRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Rencontre non trouvée avec l'id : " + id));
+        StatutRencontre previousStatus = rencontre.getStatutValidation();
+
         if (request.titre() != null) rencontre.setTitre(request.titre().trim());
         if (request.date() != null) rencontre.setDate(request.date());
         if (request.dateLabel() != null) rencontre.setDateLabel(request.dateLabel());
@@ -97,7 +110,111 @@ public class RencontreServiceImpl implements RencontreService {
         if (request.noteStatut() != null) rencontre.setNoteStatut(request.noteStatut());
         if (request.noteEvaluation() != null) rencontre.setNoteEvaluation(request.noteEvaluation());
         if (request.statutValidation() != null) rencontre.setStatutValidation(request.statutValidation());
-        return RencontreResponse.from(rencontreRepository.save(rencontre));
+
+        Rencontre saved = rencontreRepository.save(rencontre);
+
+        if (request.statutValidation() != null && request.statutValidation() != previousStatus) {
+            onStatutRencontreChanged(saved);
+        }
+
+        return RencontreResponse.from(saved);
+    }
+
+    private void onStatutRencontreChanged(Rencontre saved) {
+        StatutRencontre next = saved.getStatutValidation();
+        if (next == null) return;
+
+        // 1. Synchroniser la demande liée pour garder le tableau de bord cohérent
+        StatutDemande targetDemande = switch (next) {
+            case VALIDEE -> StatutDemande.VALIDEE;
+            case REFUSEE -> StatutDemande.REFUSEE;
+            case ANNULEE -> StatutDemande.ANNULEE;
+            default -> null;
+        };
+        if (targetDemande != null && saved.getId() != null) {
+            List<Demande> linkedDemandes = demandeRepository.findAll().stream()
+                    .filter(d -> saved.getId().equals(d.getRencontreId()))
+                    .toList();
+            for (Demande d : linkedDemandes) {
+                if (d.getStatut() != targetDemande) {
+                    d.setStatut(targetDemande);
+                    demandeRepository.save(d);
+                }
+            }
+        }
+
+        // 2. Si déclinée ou annulée, libérer le créneau pour un autre établissement
+        if ((next == StatutRencontre.REFUSEE || next == StatutRencontre.ANNULEE) && saved.getDate() != null) {
+            List<Disponibilite> matchingSlots = disponibiliteRepository.findAll().stream()
+                    .filter(s -> saved.getDate().equals(s.getDate()))
+                    .filter(s -> s.getStatut() == StatutDisponibilite.RESERVEE)
+                    .filter(s -> saved.getIntervenantNom() != null && s.getIntervenantNom() != null
+                            && s.getIntervenantNom().trim().equalsIgnoreCase(saved.getIntervenantNom().trim()))
+                    .toList();
+            for (Disponibilite slot : matchingSlots) {
+                slot.setStatut(StatutDisponibilite.LIBRE);
+                slot.setEcoleNom(null);
+                disponibiliteRepository.save(slot);
+            }
+        }
+
+        // 3. Notifier l'école (et la Fondation / l'intervenant) avec la date et l'horaire exacts
+        String speaker = saved.getIntervenantNom() != null && !saved.getIntervenantNom().isBlank()
+                ? saved.getIntervenantNom().trim()
+                : "L'intervenant";
+        String ecole = saved.getEcoleNom() != null && !saved.getEcoleNom().isBlank()
+                ? saved.getEcoleNom().trim()
+                : "L'établissement";
+        String whenLabel = formatWhenLabel(saved);
+        String classesInfo = saved.getGroupe() != null && !saved.getGroupe().isBlank()
+                ? " pour " + saved.getGroupe().split("·")[0].trim()
+                : "";
+
+        if (next == StatutRencontre.VALIDEE) {
+            notificationService.create(new NotificationRequest(
+                    "ECOLE",
+                    "Séance confirmée par " + speaker,
+                    speaker + " a confirmé la séance « " + saved.getTitre() + " » prévue le " + whenLabel + classesInfo + ".",
+                    "SEANCE",
+                    "/app/seances?seanceId=" + saved.getId()
+            ));
+            notificationService.create(new NotificationRequest(
+                    "FONDATION",
+                    "Séance confirmée par " + speaker,
+                    speaker + " a validé la rencontre « " + saved.getTitre() + " » avec " + ecole + " (" + whenLabel + ").",
+                    "SEANCE",
+                    "/app/seances"
+            ));
+        } else if (next == StatutRencontre.REFUSEE) {
+            notificationService.create(new NotificationRequest(
+                    "ECOLE",
+                    "Demande déclinée par " + speaker,
+                    speaker + " n'est pas disponible pour « " + saved.getTitre() + " » (" + whenLabel + "). Vous pouvez choisir un autre créneau.",
+                    "SEANCE",
+                    "/app/reserver"
+            ));
+        } else if (next == StatutRencontre.ANNULEE) {
+            notificationService.create(new NotificationRequest(
+                    "INTERVENANT",
+                    "Séance annulée",
+                    ecole + " a annulé la séance « " + saved.getTitre() + " » prévue le " + whenLabel + ".",
+                    "SEANCE",
+                    "/app/seances"
+            ));
+        }
+    }
+
+    private static String formatWhenLabel(Rencontre r) {
+        String datePart = r.getDateLabel() != null && !r.getDateLabel().isBlank()
+                ? r.getDateLabel().trim()
+                : (r.getDate() != null ? r.getDate().toString() : "date à confirmer");
+        String timePart = "";
+        if (r.getPlageHoraire() != null && !r.getPlageHoraire().isBlank()) {
+            timePart = " (" + r.getPlageHoraire().trim() + ")";
+        } else if (r.getHeureDebut() != null) {
+            timePart = String.format(" (%02dh%02d)", r.getHeureDebut().getHour(), r.getHeureDebut().getMinute());
+        }
+        return datePart + timePart;
     }
 
     @Transactional

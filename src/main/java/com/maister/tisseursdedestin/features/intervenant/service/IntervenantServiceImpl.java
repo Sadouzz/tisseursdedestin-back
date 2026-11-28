@@ -2,6 +2,7 @@ package com.maister.tisseursdedestin.features.intervenant.service;
 
 import com.maister.tisseursdedestin.features.intervenant.data.entity.Intervenant;
 import com.maister.tisseursdedestin.features.intervenant.data.enums.StatutValidationIntervenant;
+import com.maister.tisseursdedestin.features.intervenant.dto.request.IntervenantBatchRequest;
 import com.maister.tisseursdedestin.features.intervenant.dto.request.IntervenantRequest;
 import com.maister.tisseursdedestin.features.intervenant.dto.response.IntervenantResponse;
 import com.maister.tisseursdedestin.features.intervenant.repository.IntervenantRepository;
@@ -37,23 +38,39 @@ public class IntervenantServiceImpl implements IntervenantService {
         if (provided != null && !provided.isBlank()) {
             return provided.trim();
         }
-        int idx = Math.abs((seed == null ? "mentor" : seed).toLowerCase().hashCode()) % DEFAULT_AVATARS.size();
-        return DEFAULT_AVATARS.get(idx);
+        return null;
     }
 
-    @Transactional
-    @Override
-    public IntervenantResponse create(IntervenantRequest request) {
+    private Intervenant buildEntity(
+            IntervenantRequest request,
+            String defaultEntreprise,
+            String defaultSecteur,
+            String defaultVille,
+            StatutValidationIntervenant defaultStatut
+    ) {
         String prenom = request.prenom().trim();
         String nom = request.nom().trim();
-        Intervenant intervenant = Intervenant.builder()
+        String entreprise = (request.entreprise() != null && !request.entreprise().isBlank())
+                ? request.entreprise().trim()
+                : defaultEntreprise;
+        String secteur = (request.secteur() != null && !request.secteur().isBlank())
+                ? request.secteur().trim()
+                : (defaultSecteur != null && !defaultSecteur.isBlank() ? defaultSecteur.trim() : "Numérique");
+        String ville = (request.ville() != null && !request.ville().isBlank())
+                ? request.ville().trim()
+                : (defaultVille != null && !defaultVille.isBlank() ? defaultVille.trim() : "Dakar");
+        StatutValidationIntervenant statut = request.statutValidation() != null
+                ? request.statutValidation()
+                : (defaultStatut != null ? defaultStatut : StatutValidationIntervenant.EN_ATTENTE);
+
+        return Intervenant.builder()
                 .prenom(prenom)
                 .nom(nom)
                 .email(request.email())
                 .metier(request.metier())
-                .entreprise(request.entreprise())
-                .secteur(request.secteur() != null ? request.secteur() : "Numérique")
-                .ville(request.ville())
+                .entreprise(entreprise)
+                .secteur(secteur)
+                .ville(ville)
                 .avatarUrl(resolveDefaultAvatar(request.avatarUrl(), prenom + " " + nom))
                 .bio(request.bio())
                 .pourquoiJeTransmets(request.pourquoiJeTransmets())
@@ -63,14 +80,37 @@ public class IntervenantServiceImpl implements IntervenantService {
                 .etape1Accroche(request.etape1Accroche())
                 .etape2Atelier(request.etape2Atelier())
                 .etape3Echange(request.etape3Echange())
-                .niveauCible(request.niveauCible() != null ? request.niveauCible() : "Première")
+                .niveauCible(request.niveauCible() != null && !request.niveauCible().isBlank() ? request.niveauCible() : "Première")
                 .prerequisLogistiques(request.prerequisLogistiques())
                 .effectifMax(request.effectifMax() != null ? request.effectifMax() : 30)
                 .precisionsLycee(request.precisionsLycee())
                 .fichePubliee(request.fichePubliee() == null || request.fichePubliee())
-                .statutValidation(request.statutValidation() != null ? request.statutValidation() : StatutValidationIntervenant.EN_ATTENTE)
+                .statutValidation(statut)
                 .build();
-        return IntervenantResponse.from(intervenantRepository.save(intervenant));
+    }
+
+    @Transactional
+    @Override
+    public IntervenantResponse create(IntervenantRequest request) {
+        Intervenant saved = intervenantRepository.save(buildEntity(request, request.entreprise(), null, null, null));
+        return IntervenantResponse.from(saved);
+    }
+
+    @Transactional
+    @Override
+    public List<IntervenantResponse> createBatchForEntreprise(IntervenantBatchRequest request) {
+        String entreprise = request.entreprise().trim();
+        List<Intervenant> entities = request.intervenants().stream()
+                .filter(r -> r != null && r.prenom() != null && !r.prenom().isBlank() && r.nom() != null && !r.nom().isBlank())
+                .map(r -> buildEntity(
+                        r,
+                        entreprise,
+                        request.secteurParDefaut(),
+                        request.villeParDefaut(),
+                        request.statutValidation()
+                ))
+                .toList();
+        return intervenantRepository.saveAll(entities).stream().map(IntervenantResponse::from).toList();
     }
 
     @Override

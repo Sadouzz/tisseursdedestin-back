@@ -8,6 +8,7 @@ import java.util.List;
 
 public interface EleveService {
     EleveResponse create(EleveRequest request);
+    List<EleveResponse> createBatch(List<EleveRequest> requests);
     List<EleveResponse> getAll();
     Page<EleveResponse> getAll(int page, int size);
     EleveResponse getById(Long id);

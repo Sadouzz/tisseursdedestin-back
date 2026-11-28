@@ -29,6 +29,12 @@ public class EleveController {
         return ResponseEntity.status(HttpStatus.CREATED).body(eleveService.create(request));
     }
 
+    @PostMapping("/batch")
+    @Operation(summary = "Importer un lot d'élèves (Excel / CSV)")
+    public ResponseEntity<List<EleveResponse>> createBatch(@RequestBody List<@Valid EleveRequest> requests) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(eleveService.createBatch(requests));
+    }
+
     @GetMapping
     @Operation(summary = "Lister les élèves avec pagination")
     public ResponseEntity<Page<EleveResponse>> getAll(

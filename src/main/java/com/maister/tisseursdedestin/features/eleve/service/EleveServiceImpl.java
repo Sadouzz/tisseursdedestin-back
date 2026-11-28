@@ -21,14 +21,12 @@ public class EleveServiceImpl implements EleveService {
 
     private final EleveRepository eleveRepository;
 
-    @Transactional
-    @Override
-    public EleveResponse create(EleveRequest request) {
-        Eleve eleve = Eleve.builder()
+    private Eleve toEntity(EleveRequest request) {
+        return Eleve.builder()
                 .prenom(request.prenom().trim())
                 .nom(request.nom().trim())
-                .classe(request.classe() != null ? request.classe() : "Terminale")
-                .filiere(request.filiere() != null ? request.filiere() : "Numérique")
+                .classe(request.classe() != null && !request.classe().isBlank() ? request.classe().trim() : "Terminale")
+                .filiere(request.filiere() != null && !request.filiere().isBlank() ? request.filiere().trim() : "Numérique")
                 .telephone(request.telephone())
                 .emailParent(request.emailParent())
                 .emailEleve(request.emailEleve())
@@ -48,7 +46,25 @@ public class EleveServiceImpl implements EleveService {
                 .bilanPiste(request.bilanPiste())
                 .bilanCourt(request.bilanCourt())
                 .build();
-        return EleveResponse.from(eleveRepository.save(eleve));
+    }
+
+    @Transactional
+    @Override
+    public EleveResponse create(EleveRequest request) {
+        return EleveResponse.from(eleveRepository.save(toEntity(request)));
+    }
+
+    @Transactional
+    @Override
+    public List<EleveResponse> createBatch(List<EleveRequest> requests) {
+        if (requests == null || requests.isEmpty()) {
+            return List.of();
+        }
+        List<Eleve> entities = requests.stream()
+                .filter(r -> r != null && r.prenom() != null && !r.prenom().isBlank() && r.nom() != null && !r.nom().isBlank())
+                .map(this::toEntity)
+                .toList();
+        return eleveRepository.saveAll(entities).stream().map(EleveResponse::from).toList();
     }
 
     @Override

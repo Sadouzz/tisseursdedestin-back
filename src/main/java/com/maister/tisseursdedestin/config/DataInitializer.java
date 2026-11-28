@@ -148,7 +148,7 @@ public class DataInitializer implements CommandLineRunner {
                             .entreprise("Banque Atlantique")
                             .secteur("Finance")
                             .ville("Dakar")
-                            .avatarUrl("/images/editorial/atelier-finance.jpg")
+                            .avatarUrl("/images/editorial/mentor-mariama-finance.jpg")
                             .competencesDeclarees("Gérer un budget, épargner, comprendre un crédit")
                             .objectifSeance("Savoir établir un budget simple et comprendre le fonctionnement de l'épargne et du crédit.")
                             .niveauCible("Seconde")
@@ -164,7 +164,7 @@ public class DataInitializer implements CommandLineRunner {
                             .entreprise("Hôpital Principal de Dakar")
                             .secteur("Santé")
                             .ville("Dakar")
-                            .avatarUrl("/images/editorial/atelier-medecine.jpg")
+                            .avatarUrl("/images/editorial/mentor-ibrahima-medecin.jpg")
                             .competencesDeclarees("Les gestes qui sauvent et le métier de soignant")
                             .objectifSeance("Maîtriser les premiers gestes d'urgence et découvrir les parcours médicaux et paramédicaux.")
                             .niveauCible("Première")
@@ -196,7 +196,7 @@ public class DataInitializer implements CommandLineRunner {
                             .entreprise("Barreau de Dakar")
                             .secteur("Droit")
                             .ville("Dakar")
-                            .avatarUrl("/images/editorial/atelier-droit.jpg")
+                            .avatarUrl("/images/editorial/mentor-cheikh-avocat.jpg")
                             .competencesDeclarees("Plaider, négocier : le métier d'avocat")
                             .objectifSeance("Comprendre le rôle de l'avocat et s'initier à l'argumentation juridique.")
                             .niveauCible("Terminale")
@@ -207,48 +207,8 @@ public class DataInitializer implements CommandLineRunner {
             ));
         }
 
-        // Assure photo de profil et histoire de transmission par défaut aux intervenants déjà en base
-        List<String> defaultAvatars = List.of(
-                "/images/editorial/atelier-telecom.jpg",
-                "/images/editorial/atelier-finance.jpg",
-                "/images/editorial/atelier-medecine.jpg",
-                "/images/editorial/atelier-agronomie.jpg",
-                "/images/editorial/atelier-droit.jpg"
-        );
-        List<Intervenant> allIntervenants = intervenantRepository.findAll();
-        boolean updatedIntervenants = false;
-        for (int idx = 0; idx < allIntervenants.size(); idx++) {
-            Intervenant inter = allIntervenants.get(idx);
-            if (inter.getAvatarUrl() == null || inter.getAvatarUrl().isBlank()) {
-                inter.setAvatarUrl(defaultAvatars.get(idx % defaultAvatars.size()));
-                updatedIntervenants = true;
-            }
-            if (inter.getPourquoiJeTransmets() == null || inter.getPourquoiJeTransmets().isBlank()) {
-                String nomLower = (inter.getNom() != null ? inter.getNom() : "").toLowerCase();
-                if (nomLower.contains("ndiaye")) {
-                    inter.setPersonneInspirante("M. Mamadou Diop · Professeur de maths à Kaolack");
-                    inter.setPourquoiJeTransmets("En 3e à Kaolack, un professeur de maths m'a parlé d'ingénierie télécom. Aujourd'hui je rends ce qu'on m'a donné.");
-                } else if (nomLower.contains("sow")) {
-                    inter.setPersonneInspirante("Ma tante Astou · Commerçante à Saint-Louis");
-                    inter.setPourquoiJeTransmets("À Saint-Louis, ma tante tenait ses carnets de comptes chaque soir avec moi. C'est elle qui m'a donné le goût d'une finance utile.");
-                } else if (nomLower.contains("faye")) {
-                    inter.setPersonneInspirante("M. Saliou Ndiaye · Infirmier-chef à Thiès");
-                    inter.setPourquoiJeTransmets("Au dispensaire de Thiès, un infirmier-chef m'a laissé observer ses gardes en Première. Une phrase de lui a suffi pour que j'ose médecine.");
-                } else if (nomLower.contains("diop")) {
-                    inter.setPersonneInspirante("Mme Khady Ba · Conseillère agricole à Tambacounda");
-                    inter.setPourquoiJeTransmets("Enfant à Tambacounda, une ingénieure venue conseiller le champ familial m'a prouvé que la science pouvait nourrir nos terroirs.");
-                } else if (nomLower.contains("gaye")) {
-                    inter.setPersonneInspirante("Mme Ndèye Seck · Professeure de français à Ziguinchor");
-                    inter.setPourquoiJeTransmets("En Seconde à Ziguinchor, ma professeure de français m'a inscrit au club d'éloquence alors que je n'osais jamais lever la main.");
-                } else {
-                    inter.setPourquoiJeTransmets("Au lycée, un aîné a pris le temps d'éclairer ma voie. Aujourd'hui je rends ce qu'on m'a transmis.");
-                }
-                updatedIntervenants = true;
-            }
-        }
-        if (updatedIntervenants) {
-            intervenantRepository.saveAll(allIntervenants);
-        }
+        seedExtraEcolesRegionSenegal();
+        seedAndEnrichIntervenantsBiosAndStories();
 
         if (disponibiliteRepository.count() == 0) {
             disponibiliteRepository.saveAll(List.of(
@@ -725,7 +685,7 @@ public class DataInitializer implements CommandLineRunner {
                     Notification.builder()
                             .roleCible("ECOLE")
                             .titre("Convocation prête à envoyer")
-                            .message("La séance du 26 nov. avec M. Baila Ndiaye est confirmée : envoyez la convocation aux 12 élèves.")
+                            .message("La séance du 26 nov. (10h00 – 11h30) avec M. Baila Ndiaye est confirmée : envoyez la convocation aux 12 élèves.")
                             .categorie("SEANCE")
                             .lien("/app/seances")
                             .lu(false)
@@ -742,10 +702,10 @@ public class DataInitializer implements CommandLineRunner {
                             .build(),
                     Notification.builder()
                             .roleCible("INTERVENANT")
-                            .titre("Nouvelle demande d'établissement")
-                            .message("Le Lycée Seydina Limamou Laye souhaite réserver votre créneau du jeudi 3 décembre.")
+                            .titre("Nouvelle sollicitation d'école")
+                            .message("Le Lycée Seydina Limamou Laye souhaite réserver votre créneau du jeudi 3 décembre (10h00 – 11h30). Cliquez pour accepter ou décliner.")
                             .categorie("DEMANDE")
-                            .lien("/app")
+                            .lien("/app/seances?decision=1")
                             .lu(false)
                             .dateCreation(now.minusMinutes(15))
                             .build(),
@@ -813,6 +773,9 @@ public class DataInitializer implements CommandLineRunner {
                 "ALTER TABLE disponibilites ADD COLUMN IF NOT EXISTS est_preparee BOOLEAN NOT NULL DEFAULT FALSE",
                 "ALTER TABLE users ALTER COLUMN avatar_url TYPE TEXT",
                 "ALTER TABLE intervenants ALTER COLUMN avatar_url TYPE TEXT",
+                "ALTER TABLE intervenants ALTER COLUMN bio TYPE TEXT",
+                "ALTER TABLE demandes ADD COLUMN IF NOT EXISTS intervenant_nom VARCHAR(255)",
+                "ALTER TABLE demandes ADD COLUMN IF NOT EXISTS rencontre_id BIGINT",
                 "ALTER TABLE ecoles ALTER COLUMN avatar_url TYPE TEXT",
                 "ALTER TABLE accords_parentaux ALTER COLUMN document_url TYPE TEXT",
                 "ALTER TABLE evaluations ALTER COLUMN competences_transmises TYPE TEXT"
@@ -822,6 +785,407 @@ public class DataInitializer implements CommandLineRunner {
                 jdbcTemplate.execute(sql);
             } catch (Exception ignored) {
                 // Déjà à jour ou table non encore créée
+            }
+        }
+        seedBailaPendingFlowAndRegionalEvaluations();
+    }
+
+    private void seedExtraEcolesRegionSenegal() {
+        List<Ecole> extras = List.of(
+                Ecole.builder()
+                        .nom("Lycée Blaise Diagne")
+                        .typeEtablissement("Public")
+                        .ville("Dakar")
+                        .adresse("Canal IV, Fass-Gueule Tapée, Dakar")
+                        .niveaux("Lycée")
+                        .filieres("S1,S2,L1,L2,T")
+                        .nombreEleves(210)
+                        .nomReferent("M. Ousmane Diouf")
+                        .fonctionReferent("Censeur des études & orientation")
+                        .emailContact("orientation@lyceeblaisedaigne.edu.sn")
+                        .telephone("77 415 88 20")
+                        .origine("Académie de Dakar")
+                        .notifRappelJ2(true)
+                        .notifReponseIntervenant(true)
+                        .notifResumeHebdo(true)
+                        .statutValidation(StatutValidationEcole.VALIDE)
+                        .build(),
+                Ecole.builder()
+                        .nom("Lycée Malick Sy de Thiès")
+                        .typeEtablissement("Public")
+                        .ville("Thiès")
+                        .adresse("Avenue Léopold Sédar Senghor, Thiès")
+                        .niveaux("Lycée")
+                        .filieres("S1,S2,L1,L2")
+                        .nombreEleves(185)
+                        .nomReferent("Mme Fatimata Cissé")
+                        .fonctionReferent("Conseillère pédagogique d'orientation")
+                        .emailContact("fatimata.cisse@lyceemalicksy-thies.edu.sn")
+                        .telephone("77 522 19 40")
+                        .origine("Inspection d'Académie de Thiès")
+                        .notifRappelJ2(true)
+                        .notifReponseIntervenant(true)
+                        .notifResumeHebdo(false)
+                        .statutValidation(StatutValidationEcole.VALIDE)
+                        .build(),
+                Ecole.builder()
+                        .nom("Université Iba Der Thiam de Thiès")
+                        .typeEtablissement("Université publique")
+                        .ville("Thiès")
+                        .adresse("Grand Standing, Route de Mbour, Thiès")
+                        .niveaux("Université")
+                        .filieres("Génie Civil,Réseaux & Télécoms,Agronomie")
+                        .nombreEleves(260)
+                        .nomReferent("Dr Moussa Sarr")
+                        .fonctionReferent("Responsable cellule stages & entreprises")
+                        .emailContact("cellule.pro@uidt.edu.sn")
+                        .telephone("77 608 33 15")
+                        .origine("Demande spontanée site web")
+                        .notifRappelJ2(true)
+                        .notifReponseIntervenant(true)
+                        .notifResumeHebdo(false)
+                        .statutValidation(StatutValidationEcole.EN_ATTENTE)
+                        .build(),
+                Ecole.builder()
+                        .nom("Lycée Djignabo Bassène de Ziguinchor")
+                        .typeEtablissement("Public")
+                        .ville("Ziguinchor")
+                        .adresse("Boulevard des 54 Mètres, Ziguinchor")
+                        .niveaux("Lycée")
+                        .filieres("S1,S2,L2,Agroforesterie")
+                        .nombreEleves(172)
+                        .nomReferent("M. Landing Sonko")
+                        .fonctionReferent("Coordonnateur clubs scientifiques & orientation")
+                        .emailContact("landing.sonko@lyceedjignabo-zig.edu.sn")
+                        .telephone("77 740 61 92")
+                        .origine("Inspection d'Académie de Ziguinchor")
+                        .notifRappelJ2(true)
+                        .notifReponseIntervenant(true)
+                        .notifResumeHebdo(true)
+                        .statutValidation(StatutValidationEcole.VALIDE)
+                        .build(),
+                Ecole.builder()
+                        .nom("Université Assane Seck de Ziguinchor")
+                        .typeEtablissement("Université publique")
+                        .ville("Ziguinchor")
+                        .adresse("Quartier Diabir, BP 523, Ziguinchor")
+                        .niveaux("Université")
+                        .filieres("Agroforesterie,Informatique,Économie & Droit,Santé")
+                        .nombreEleves(240)
+                        .nomReferent("Pr. Mariama Diémé")
+                        .fonctionReferent("Directrice de l'incubateur & insertion")
+                        .emailContact("insertion@univ-zig.sn")
+                        .telephone("77 812 04 55")
+                        .origine("Partenariat régional Casamance")
+                        .notifRappelJ2(true)
+                        .notifReponseIntervenant(true)
+                        .notifResumeHebdo(true)
+                        .statutValidation(StatutValidationEcole.VALIDE)
+                        .build()
+        );
+
+        List<Ecole> existing = ecoleRepository.findAll();
+        for (Ecole candidate : extras) {
+            boolean present = existing.stream().anyMatch(e ->
+                    e.getNom() != null && e.getNom().trim().equalsIgnoreCase(candidate.getNom().trim()));
+            if (!present) {
+                ecoleRepository.save(candidate);
+            }
+        }
+    }
+
+    private void seedAndEnrichIntervenantsBiosAndStories() {
+        List<Intervenant> all = intervenantRepository.findAll();
+        boolean hasPendingDemo = all.stream().anyMatch(i ->
+                i.getEmail() != null && i.getEmail().equalsIgnoreCase("ousmane.badiane@solairecasamance.sn"));
+        if (!hasPendingDemo) {
+            Intervenant pendingMentor = intervenantRepository.save(Intervenant.builder()
+                    .prenom("Ousmane")
+                    .nom("Badiane")
+                    .email("ousmane.badiane@solairecasamance.sn")
+                    .metier("Ingénieur énergies solaires")
+                    .entreprise("Senelec · Pôle Renouvelables")
+                    .secteur("Énergie")
+                    .ville("Ziguinchor")
+                    .avatarUrl("/images/editorial/alumni-khady.jpg")
+                    .competencesDeclarees("Dimensionner une centrale solaire et électrifier un dispensaire rural")
+                    .objectifSeance("Comprendre comment un panneau photovoltaïque alimente un village ou une PME en Casamance et découvrir les métiers de la transition énergétique.")
+                    .etape1Accroche("Quiz visuel : combien de panneaux faut-il pour faire tourner une salle informatique de lycée à Ziguinchor ?")
+                    .etape2Atelier("Calcul pratique en binômes sur une mini-installation solaire avec batterie et onduleur.")
+                    .etape3Echange("Parcours BTS électrotechnique, écoles d'ingénieurs à Thiès et Dakar, et débouchés au Sénégal.")
+                    .niveauCible("Terminale")
+                    .effectifMax(28)
+                    .fichePubliee(false)
+                    .statutValidation(StatutValidationIntervenant.EN_ATTENTE)
+                    .build());
+            all = intervenantRepository.findAll();
+        }
+
+        boolean changed = false;
+        for (int idx = 0; idx < all.size(); idx++) {
+            Intervenant inter = all.get(idx);
+            String nomLower = (inter.getNom() != null ? inter.getNom() : "").toLowerCase();
+            String prenomLower = (inter.getPrenom() != null ? inter.getPrenom() : "").toLowerCase();
+            String curAvatar = inter.getAvatarUrl() != null ? inter.getAvatarUrl().trim() : "";
+
+            if (prenomLower.contains("mariama") && nomLower.contains("sow")
+                    && (curAvatar.isEmpty() || "/images/editorial/atelier-finance.jpg".equals(curAvatar))) {
+                inter.setAvatarUrl("/images/editorial/mentor-mariama-finance.jpg");
+                changed = true;
+            } else if (prenomLower.contains("ibrahima") && nomLower.contains("faye")
+                    && (curAvatar.isEmpty() || "/images/editorial/atelier-medecine.jpg".equals(curAvatar))) {
+                inter.setAvatarUrl("/images/editorial/mentor-ibrahima-medecin.jpg");
+                changed = true;
+            } else if (prenomLower.contains("cheikh") && nomLower.contains("gaye")
+                    && (curAvatar.isEmpty() || "/images/editorial/atelier-droit.jpg".equals(curAvatar))) {
+                inter.setAvatarUrl("/images/editorial/mentor-cheikh-avocat.jpg");
+                changed = true;
+            } else if (prenomLower.contains("baila") && nomLower.contains("ndiaye") && curAvatar.isEmpty()) {
+                inter.setAvatarUrl("/images/editorial/atelier-telecom.jpg");
+                changed = true;
+            } else if (prenomLower.contains("awa") && nomLower.contains("diop") && curAvatar.isEmpty()) {
+                inter.setAvatarUrl("/images/editorial/atelier-agronomie.jpg");
+                changed = true;
+            }
+
+            if (inter.getPourquoiJeTransmets() == null || inter.getPourquoiJeTransmets().isBlank()) {
+                if (nomLower.contains("ndiaye")) {
+                    inter.setPersonneInspirante("M. Mamadou Diop · Professeur de maths à Kaolack");
+                    inter.setPourquoiJeTransmets("En 3e à Kaolack, un professeur de maths m'a parlé d'ingénierie télécom. Aujourd'hui je rends ce qu'on m'a donné.");
+                } else if (nomLower.contains("sow")) {
+                    inter.setPersonneInspirante("Ma tante Astou · Commerçante à Saint-Louis");
+                    inter.setPourquoiJeTransmets("À Saint-Louis, ma tante tenait ses carnets de comptes chaque soir avec moi. C'est elle qui m'a donné le goût d'une finance utile.");
+                } else if (nomLower.contains("faye")) {
+                    inter.setPersonneInspirante("M. Saliou Ndiaye · Infirmier-chef à Thiès");
+                    inter.setPourquoiJeTransmets("Au dispensaire de Thiès, un infirmier-chef m'a laissé observer ses gardes en Première. Une phrase de lui a suffi pour que j'ose médecine.");
+                } else if (nomLower.contains("diop")) {
+                    inter.setPersonneInspirante("Mme Khady Ba · Conseillère agricole à Tambacounda");
+                    inter.setPourquoiJeTransmets("Enfant à Tambacounda, une ingénieure venue conseiller le champ familial m'a prouvé que la science pouvait nourrir nos terroirs.");
+                } else if (nomLower.contains("gaye")) {
+                    inter.setPersonneInspirante("Mme Ndèye Seck · Professeure de français à Ziguinchor");
+                    inter.setPourquoiJeTransmets("En Seconde à Ziguinchor, ma professeure de français m'a inscrit au club d'éloquence alors que je n'osais jamais lever la main.");
+                } else {
+                    inter.setPersonneInspirante("M. Lamine Sadio · Enseignant de physique à Ziguinchor");
+                    inter.setPourquoiJeTransmets("Au lycée Djignabo de Ziguinchor, mon professeur de physique a démonté une lampe solaire devant nous : ma vocation est née ce matin-là.");
+                }
+                changed = true;
+            }
+
+            int words = inter.getBio() == null || inter.getBio().isBlank()
+                    ? 0
+                    : inter.getBio().trim().split("\\s+").length;
+            if (words < 200) {
+                inter.setBio(buildRichMentorBio(nomLower, inter.getPrenom(), inter.getNom()));
+                changed = true;
+            }
+        }
+        if (changed) {
+            intervenantRepository.saveAll(all);
+        }
+    }
+
+    private String buildRichMentorBio(String nomLower, String prenom, String nom) {
+        if (nomLower.contains("ndiaye")) {
+            return "Né à Kaolack et formé à l'École Supérieure Polytechnique de Dakar après un baccalauréat scientifique obtenu dans un lycée public, Baila Ndiaye exerce depuis plus de dix ans comme ingénieur architecture réseaux et sécurité mobile chez Orange au Sénégal. Au quotidien, il pilote la résilience des infrastructures 4G et 5G qui relient des millions d'usagers, d'entreprises et de services essentiels entre Dakar, Thiès, Saint-Louis et la Casamance.\n\n"
+                    + "Passionné par la vulgarisation technique, il s'engage chaque mois au sein du programme de mécénat de compétences d'Orange, qui mobilise cinq collaborateurs bénévoles par mois auprès des collèges, lycées et universités partenaires de la Fondation M. Lorsqu'il entre dans une salle de classe, il refuse les discours théoriques abstraits : il apporte des schémas réels d'antennes-relais, décortique le trajet d'un message WhatsApp en quelques millisecondes et fait travailler les élèves en petits groupes sur la détection des fraudes numériques et la protection des données personnelles.\n\n"
+                    + "Convaincu que le talent est présent dans chaque quartier de Guédiawaye, Pikine, Thiès ou Ziguinchor mais que l'information sur les filières scientifiques arrive souvent trop tard, il prend toujours le temps de détailler les passerelles concrètes après le baccalauréat : licences publiques, écoles d'ingénieurs sénégalaises, bourses d'excellence, certifications réseaux et premiers stages en opérateur télécom. Son objectif à chaque rencontre de quatre-vingt-dix minutes est simple : qu'aucun élève ne se dise plus jamais que les métiers de la tech sont réservés aux autres.";
+        }
+        if (nomLower.contains("sow")) {
+            return "Originaire de Saint-Louis, Mariama Sow a découvert très tôt la rigueur et l'impact humain de la gestion financière aux côtés des femmes entrepreneures de son quartier avant de poursuivre un Master en Banque, Finance et Ingénierie Économique à Dakar. Aujourd'hui chargée de clientèle entreprises et conseillère en éducation financière à la Banque Atlantique, elle accompagne quotidiennement des PME sénégalaises, des coopératives artisanales et de jeunes porteurs de projets dans la structuration de leur trésorerie et de leurs investissements.\n\n"
+                    + "Au sein de Tisseurs de destin, Mariama anime des ateliers vivants et concrets où les lycéens et étudiants apprennent à construire un vrai budget mensuel, à distinguer épargne de précaution, investissement productif et coût réel d'un crédit, et à lire les indicateurs clés qui font vivre une entreprise locale. En faisant manipuler des cas pratiques inspirés de commerces, de studios créatifs ou d'exploitations agricoles du Sénégal, elle démystifie les chiffres et montre que la finance est avant tout un outil d'autonomie et de décision.\n\n"
+                    + "Particulièrement attentive à la confiance des jeunes filles face aux carrières économiques et bancaires, elle partage sans filtre ses propres doutes d'étudiante, ses premiers entretiens de stage à Dakar et les compétences comportementales recherchées aujourd'hui par les directions financières en Afrique de l'Ouest : intégrité, écoute active, clarté d'analyse et esprit d'équipe.";
+        }
+        if (nomLower.contains("faye")) {
+            return "Médecin urgentiste à l'Hôpital Principal de Dakar après un externat et un internat exigeants menés entre Dakar et Thiès, le docteur Ibrahima Faye consacre sa carrière à la prise en charge des urgences vitales et à la formation des jeunes générations aux gestes de premiers secours. Habitué au travail d'équipe sous pression, il coordonne au quotidien médecins, infirmiers, ambulanciers et techniciens biomédicaux autour d'une même exigence : sauver des vies avec sang-froid, méthode et humanité.\n\n"
+                    + "Pendant ses séances Tisseurs de destin, il transforme la salle de classe en véritable terrain d'expérimentation pratique. Après quinze minutes d'échange sincère sur la réalité des études médicales et paramédicales au Sénégal, les élèves passent immédiatement à l'action : alerte structurée des secours, position latérale de sécurité, compression d'urgence et initiation au massage cardiaque. Chaque jeune expérimente concrètement la coordination d'une équipe soignante.\n\n"
+                    + "Ibrahima tient tout particulièrement à élargir le regard des lycéens sur la diversité des métiers de la santé : au-delà du médecin, il met en lumière les parcours d'infirmier d'État, de sage-femme, de biologiste médical, de kinésithérapeute ou d'ingénieur biomédical, accessibles dans les facultés et écoles publiques de Dakar, Thiès, Saint-Louis et Ziguinchor. Il repart de chaque lycée avec la fierté d'avoir éveillé à la fois des vocations soignantes et des citoyens capables d'agir.";
+        }
+        if (nomLower.contains("diop")) {
+            return "Ingénieure agronome diplômée de l'École Nationale Supérieure d'Agriculture de Thiès et originaire du Sénégal oriental, Awa Diop accompagne depuis huit ans la transition agroécologique et la modernisation des filières agricoles au sein de la Sodefitex, entre Dakar, Tambacounda et la Casamance. Son métier se situe au croisement de la science des sols, de la gestion raisonnée de l'eau, des capteurs climatiques et de l'entrepreneuriat rural à forte valeur ajoutée.\n\n"
+                    + "Face aux collégiens, lycéens et étudiants qu'elle rencontre avec la Fondation M, Awa déconstruit avec passion les clichés qui entourent encore l'agriculture. Elle montre comment l'agronomie moderne mobilise la biologie, l'énergie solaire, la cartographie satellite et la transformation agroalimentaire locale pour bâtir la souveraineté alimentaire du Sénégal. Durant son atelier pratique de quarante-cinq minutes, les élèves diagnostiquent ensemble une parcelle maraîchère, choisissent un système d'irrigation goutte-à-goutte économe et imaginent la chaîne de transformation d'un produit du terroir jusqu'aux marchés urbains.\n\n"
+                    + "Engagée pour que la jeunesse voie nos terroirs comme des terres d'innovation et d'emplois qualifiés, elle guide les élèves vers les filières scientifiques, les instituts supérieurs d'enseignement professionnel et les facultés d'agronomie de Thiès, Dakar et Ziguinchor, en répondant avec bienveillance à chacune de leurs questions.";
+        }
+        if (nomLower.contains("gaye")) {
+            return "Avocat inscrit au Barreau de Dakar après des études secondaires à Ziguinchor puis un cursus complet à la Faculté des Sciences Juridiques et Politiques de l'UCAD, Maître Cheikh Gaye exerce en droit des affaires, droit du travail et accompagnement juridique des jeunes entreprises sénégalaises. Ancien timide qui redoutait de prendre la parole en classe de Seconde, il a trouvé dans l'art oratoire et la rigueur du raisonnement juridique un levier puissant pour défendre l'équité et sécuriser les projets économiques.\n\n"
+                    + "Lorsqu'il intervient dans les lycées et universités partenaires de Tisseurs de destin, Maître Gaye refuse les cours magistraux : il organise en quarante-cinq minutes un véritable prétoire miniature au cœur de la classe. Répartis en équipes de défense, de partie civile et de médiateurs autour d'un cas concret inspiré de la vie quotidienne ou du monde de l'entreprise, les élèves apprennent à écouter la partie adverse, structurer trois arguments clairs et convaincre avec calme et respect.\n\n"
+                    + "À travers cet exercice fondateur, il révèle toute l'étendue des carrières juridiques au Sénégal : avocat, magistrat, juriste d'entreprise, notaire, greffier ou spécialiste de la propriété intellectuelle, tout en transmettant une compétence universelle précieuse dans n'importe quel futur métier : la maîtrise d'une parole juste, construite et responsable.";
+        }
+        return "Formé au Sénégal dans l'enseignement public avant de rejoindre le secteur de l'ingénierie énergétique en Casamance, "
+                + (prenom != null ? prenom : "Ousmane") + " " + (nom != null ? nom : "Badiane")
+                + " conçoit et déploie des solutions photovoltaïques hybrides destinées aux établissements scolaires, aux centres de santé et aux unités de transformation agricole entre Ziguinchor, Kolda et Thiès. Au quotidien, son travail allie études d'ensoleillement, dimensionnement électrique sur le terrain, maintenance préventive et formation de jeunes techniciens locaux.\n\n"
+                + "En rejoignant Tisseurs de destin, il souhaite montrer concrètement aux élèves de Troisième à la Terminale ainsi qu'aux étudiants universitaires que la transition énergétique africaine se construit dès aujourd'hui avec des compétences locales accessibles après le baccalauréat. Ses séances privilégient toujours la manipulation réelle : lire la fiche technique d'un panneau solaire, calculer l'autonomie d'une batterie pour une salle informatique et comprendre les règles essentielles de sécurité électrique en entreprise.\n\n"
+                + "Profondément attaché à l'égalité des chances entre Dakar et les régions, il partage avec transparence son propre cheminement académique, les débouchés immédiats des filières électrotechniques et énergies renouvelables au Sénégal, et les qualités humaines qui font la différence lors d'un premier recrutement en entreprise.";
+    }
+
+    private void seedBailaPendingFlowAndRegionalEvaluations() {
+        // S'assure que M. Baila Ndiaye a bien une demande EN_ATTENTE liée à une séance EN_ATTENTE (en gris dans le calendrier) prête pour la démo live !
+        LocalDate demoDate = LocalDate.of(2026, 12, 3);
+        Rencontre pendingBaila = rencontreRepository.findAll().stream()
+                .filter(r -> demoDate.equals(r.getDate())
+                        && r.getIntervenantNom() != null
+                        && r.getIntervenantNom().toLowerCase().contains("baila"))
+                .findFirst()
+                .orElse(null);
+
+        if (pendingBaila == null) {
+            pendingBaila = rencontreRepository.save(Rencontre.builder()
+                    .titre("Réseaux mobiles 5G & cybersécurité en entreprise")
+                    .date(demoDate)
+                    .dateLabel("Jeudi 3 décembre")
+                    .heureDebut(LocalTime.of(10, 0))
+                    .plageHoraire("10h00 – 11h30")
+                    .dureeMinutes(90)
+                    .nombrePlaces(26)
+                    .intervenantNom("M. Baila Ndiaye")
+                    .organisation("Orange")
+                    .ecoleNom("Lycée Seydina Limamou Laye")
+                    .secteur("Numérique")
+                    .format("En ligne")
+                    .lieu("Visioconférence · Salle informatique du Lycée Limamou Laye")
+                    .lieuCourt("en ligne")
+                    .groupe("Terminale S2, Première S1 · Numérique")
+                    .convocationEnvoyee(false)
+                    .rappelTexte("En attente de l'accord de M. Baila Ndiaye.")
+                    .question1("Comment fonctionne concrètement le cœur d'un réseau 5G chez Orange ?")
+                    .question2("Quelles compétences techniques et humaines préparer dès le lycée pour devenir ingénieur réseau ?")
+                    .statutValidation(StatutRencontre.EN_ATTENTE)
+                    .build());
+        }
+
+        // Met à jour la demande initiale si elle n'avait pas intervenantNom ni rencontreId
+        final Long linkedRencId = pendingBaila.getId();
+        List<Demande> allDemandes = demandeRepository.findAll();
+        boolean hasBailaDemande = false;
+        for (Demande d : allDemandes) {
+            if (demoDate.equals(d.getDateSouhaitee())
+                    && (d.getIntervenantNom() == null || d.getIntervenantNom().toLowerCase().contains("baila"))) {
+                hasBailaDemande = true;
+                boolean dirty = false;
+                if (d.getIntervenantNom() == null || d.getIntervenantNom().isBlank()) {
+                    d.setIntervenantNom("M. Baila Ndiaye");
+                    dirty = true;
+                }
+                if (d.getRencontreId() == null) {
+                    d.setRencontreId(linkedRencId);
+                    dirty = true;
+                }
+                if (dirty) demandeRepository.save(d);
+            }
+        }
+        if (!hasBailaDemande) {
+            demandeRepository.save(Demande.builder()
+                    .competenceLibelle("Réseaux mobiles 5G & cybersécurité en entreprise")
+                    .classeOuGroupe("Terminale S2, Première S1 · Lycée Seydina Limamou Laye")
+                    .nombreEleves(26)
+                    .dateSouhaitee(demoDate)
+                    .intervenantNom("M. Baila Ndiaye")
+                    .rencontreId(linkedRencId)
+                    .message("Mme Hélène Lemare souhaite inviter M. Baila Ndiaye (Orange) le jeudi 3 décembre de 10h00 à 11h30 pour préparer les classes de Terminale S2 et Première S1 aux compétences d'entreprise.")
+                    .statut(StatutDemande.EN_ATTENTE)
+                    .build());
+        }
+
+        // Marque le créneau du 3 déc. de Baila comme réservé par le Lycée Seydina Limamou Laye (affiché en gris tant que la rencontre est EN_ATTENTE)
+        disponibiliteRepository.findAll().stream()
+                .filter(slot -> demoDate.equals(slot.getDate())
+                        && slot.getIntervenantNom() != null
+                        && slot.getIntervenantNom().toLowerCase().contains("baila"))
+                .findFirst()
+                .ifPresent(slot -> {
+                    if (slot.getEcoleNom() == null || slot.getEcoleNom().isBlank()) {
+                        slot.setEcoleNom("Lycée Seydina Limamou Laye");
+                        slot.setNombreEleves(26);
+                        slot.setStatut(StatutDisponibilite.RESERVEE);
+                        disponibiliteRepository.save(slot);
+                    }
+                });
+
+        // Ajoute aussi un créneau LIBRE futur supplémentaire pour M. Baila afin que Mme Lemare puisse toujours réserver en live !
+        LocalDate extraLibreDate = LocalDate.of(2026, 12, 11);
+        boolean hasExtraLibre = disponibiliteRepository.findAll().stream()
+                .anyMatch(s -> extraLibreDate.equals(s.getDate())
+                        && s.getIntervenantNom() != null
+                        && s.getIntervenantNom().toLowerCase().contains("baila"));
+        if (!hasExtraLibre) {
+            disponibiliteRepository.save(Disponibilite.builder()
+                    .date(extraLibreDate)
+                    .heureDebut(LocalTime.of(9, 30))
+                    .heureFin(LocalTime.of(11, 0))
+                    .dureeMinutes(90)
+                    .format("Présentiel")
+                    .intervenantNom("M. Baila Ndiaye")
+                    .titreMasterclass("Architecture 5G, fibre optique & cybersécurité au quotidien")
+                    .secteur("Numérique")
+                    .competencesVisees("Architecture d'un réseau mobile, Détection des arnaques Mobile Money, Métiers ingénieur télécoms")
+                    .effectifMax(30)
+                    .estPreparee(true)
+                    .estPassee(false)
+                    .statut(StatutDisponibilite.LIBRE)
+                    .build());
+        }
+
+        // Ajoute des évaluations régionales (Thiès & Ziguinchor + Banque Atlantique) pour nourrir le Pagne Manjak et les notes de satisfaction de tous les intervenants
+        List<Evaluation> existingEvals = evaluationRepository.findAll();
+        List<Evaluation> regionalEvals = List.of(
+                Evaluation.builder()
+                        .ecoleNom("Lycée Malick Sy de Thiès")
+                        .intervenantNom("M. Baila Ndiaye")
+                        .seanceTitre("Infrastructures télécoms & métiers d'ingénieur réseau")
+                        .auteurRole("ECOLE")
+                        .note(5)
+                        .clarte(5)
+                        .competencesTransmises("Trajet d'un paquet mobile;Sécurité des comptes numériques;Parcours ESP Dakar & UIDT Thiès")
+                        .retourEleve("Voir un ingénieur d'Orange nous expliquer concrètement son métier nous a donné confiance pour viser Polytechnique.")
+                        .pisteOrientation("Réseaux & Télécommunications (UIDT Thiès)")
+                        .contenu("Séance exceptionnelle avec 29 élèves de Terminale S1 et S2 très engagés.")
+                        .dateEvaluation(LocalDateTime.of(2026, 11, 18, 11, 45))
+                        .build(),
+                Evaluation.builder()
+                        .ecoleNom("Lycée Malick Sy de Thiès")
+                        .intervenantNom("Mme Mariama Sow")
+                        .seanceTitre("Gérer un budget, épargner et financer un projet")
+                        .auteurRole("ECOLE")
+                        .note(5)
+                        .clarte(5)
+                        .competencesTransmises("Construire un budget prévisionnel;Épargne vs crédit;Métiers de la banque")
+                        .retourEleve("Grâce à l'atelier pratique de Mme Sow, toute la classe sait bâtir le budget d'un mini-projet.")
+                        .pisteOrientation("Banque, Finance & Gestion")
+                        .contenu("Exemples concrets et pédagogie remarquable auprès des élèves de Seconde et Première.")
+                        .dateEvaluation(LocalDateTime.of(2026, 11, 20, 16, 10))
+                        .build(),
+                Evaluation.builder()
+                        .ecoleNom("Lycée Djignabo Bassène de Ziguinchor")
+                        .intervenantNom("Mme Awa Diop")
+                        .seanceTitre("Agroécologie, irrigation solaire & transformation en Casamance")
+                        .auteurRole("ECOLE")
+                        .note(5)
+                        .clarte(5)
+                        .competencesTransmises("Diagnostic d'une parcelle;Irrigation solaire goutte-à-goutte;Chaîne de valeur fruitière")
+                        .retourEleve("On a compris qu'avec l'agronomie moderne on peut créer des entreprises prospères ici même à Ziguinchor.")
+                        .pisteOrientation("Agroforesterie · Université Assane Seck")
+                        .contenu("27 élèves captivés, cas pratique directement ancré dans la réalité de la Casamance.")
+                        .dateEvaluation(LocalDateTime.of(2026, 11, 21, 12, 15))
+                        .build(),
+                Evaluation.builder()
+                        .ecoleNom("Université Assane Seck de Ziguinchor")
+                        .intervenantNom("Me Cheikh Gaye")
+                        .seanceTitre("Droit de l'entreprise, contrats & prise de parole")
+                        .auteurRole("ECOLE")
+                        .note(5)
+                        .clarte(5)
+                        .competencesTransmises("Rédiger les clauses clés d'un contrat;Négociation raisonnée;Débouchés du barreau")
+                        .retourEleve("Entendre un ancien lycéen de Ziguinchor devenu avocat au Barreau de Dakar a boosté toute notre promotion.")
+                        .pisteOrientation("Droit des affaires & conseil juridique")
+                        .contenu("34 étudiants en Licence 2 Droit ont participé à l'exercice de plaidoirie.")
+                        .dateEvaluation(LocalDateTime.of(2026, 11, 22, 17, 0))
+                        .build()
+        );
+        for (Evaluation cand : regionalEvals) {
+            boolean exists = existingEvals.stream().anyMatch(ev ->
+                    cand.getEcoleNom().equalsIgnoreCase(ev.getEcoleNom() != null ? ev.getEcoleNom() : "")
+                            && cand.getIntervenantNom().equalsIgnoreCase(ev.getIntervenantNom() != null ? ev.getIntervenantNom() : ""));
+            if (!exists) {
+                evaluationRepository.save(cand);
             }
         }
     }

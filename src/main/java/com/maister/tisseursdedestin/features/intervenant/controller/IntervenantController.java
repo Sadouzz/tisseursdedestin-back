@@ -1,5 +1,6 @@
 package com.maister.tisseursdedestin.features.intervenant.controller;
 
+import com.maister.tisseursdedestin.features.intervenant.dto.request.IntervenantBatchRequest;
 import com.maister.tisseursdedestin.features.intervenant.dto.request.IntervenantRequest;
 import com.maister.tisseursdedestin.features.intervenant.dto.response.IntervenantResponse;
 import com.maister.tisseursdedestin.features.intervenant.service.IntervenantService;
@@ -27,6 +28,13 @@ public class IntervenantController {
     @Operation(summary = "Créer un intervenant")
     public ResponseEntity<IntervenantResponse> create(@RequestBody @Valid IntervenantRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(intervenantService.create(request));
+    }
+
+    @PostMapping("/entreprise-batch")
+    @Operation(summary = "Ajouter plusieurs intervenants rattachés à une même entreprise")
+    public ResponseEntity<List<IntervenantResponse>> createEntrepriseBatch(
+            @RequestBody @Valid IntervenantBatchRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(intervenantService.createBatchForEntreprise(request));
     }
 
     @GetMapping
