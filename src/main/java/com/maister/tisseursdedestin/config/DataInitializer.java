@@ -31,6 +31,8 @@ import com.maister.tisseursdedestin.features.user.data.enums.StatutValidation;
 import com.maister.tisseursdedestin.features.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
+import com.maister.tisseursdedestin.features.fil.data.entity.Publication;
+import com.maister.tisseursdedestin.features.fil.repository.PublicationRepository;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -55,6 +57,7 @@ public class DataInitializer implements CommandLineRunner {
     private final EvaluationRepository evaluationRepository;
     private final CarteJerejefRepository carteJerejefRepository;
     private final NotificationRepository notificationRepository;
+    private final PublicationRepository publicationRepository;
     private final PasswordEncoder passwordEncoder;
     private final JdbcTemplate jdbcTemplate;
 
@@ -788,6 +791,47 @@ public class DataInitializer implements CommandLineRunner {
             }
         }
         seedBailaPendingFlowAndRegionalEvaluations();
+        seedPublications();
+    }
+
+    /** Premières publications du fil d'actualité (seulement si le fil est vide). */
+    private void seedPublications() {
+        if (publicationRepository.count() > 0) {
+            return;
+        }
+        User fondation = userRepository.findByEmail("samirath@tisseurdudestin.sn").orElse(null);
+        User baila = userRepository.findByEmail("baila.ndiaye@gmail.com").orElse(null);
+        String fondationNom = fondation != null ? fondation.getFullName() : "Fondation M";
+        Long fondationId = fondation != null ? fondation.getId() : null;
+
+        publicationRepository.save(Publication.builder()
+                .type("EVENEMENT").auteurId(fondationId).auteurNom(fondationNom).auteurRole("FONDATION")
+                .auteurOrganisation("Fondation M").epingle(true)
+                .titre("Gala annuel des Tisseurs de destin 2026")
+                .contenu("Grande soirée réunissant les délégations des lycées partenaires, les intervenants bénévoles et les entreprises mécènes, avec la remise des Trophées Jërëjëf. Chaque établissement peut inscrire une délégation de 5 élèves ambassadeurs et 2 enseignants référents.")
+                .evenementDate("Samedi 19 décembre 2026 · 18h30")
+                .evenementLieu("Grand Théâtre National, Dakar")
+                .build());
+
+        publicationRepository.save(Publication.builder()
+                .type("EVENEMENT").auteurId(fondationId).auteurNom(fondationNom).auteurRole("FONDATION")
+                .auteurOrganisation("Fondation M")
+                .titre("Forum « Au pied de l'arbre à palabres »")
+                .contenu("Trois journées portes ouvertes inter-établissements : les professionnels installent leurs ateliers directement dans les cours des lycées. Les écoles peuvent réserver un créneau dédié dès maintenant.")
+                .evenementDate("10 – 14 janvier 2027")
+                .evenementLieu("Dakar · Thiès · Ziguinchor")
+                .lienUrl("/app/reserver").lienLabel("Réserver un créneau")
+                .build());
+
+        if (baila != null) {
+            publicationRepository.save(Publication.builder()
+                    .type("SPOTLIGHT").auteurId(fondationId).auteurNom(fondationNom).auteurRole("FONDATION")
+                    .auteurOrganisation("Fondation M")
+                    .intervenantNom(baila.getFullName())
+                    .titre("Merci à " + baila.getFullName())
+                    .contenu("Depuis la rentrée, il ouvre les coulisses des réseaux mobiles aux élèves de Terminale. Ses séances font partie des mieux notées du programme : merci pour votre temps et votre générosité !")
+                    .build());
+        }
     }
 
     private void seedExtraEcolesRegionSenegal() {
