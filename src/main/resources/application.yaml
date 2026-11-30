@@ -4,6 +4,8 @@ server:
 spring:
   application:
     name: tisseursdedestin
+  config:
+    import: optional:file:.env[.properties]
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/tisseursdedestin}
     driver-class-name: ${SPRING_DATASOURCE_DRIVER:org.postgresql.Driver}
