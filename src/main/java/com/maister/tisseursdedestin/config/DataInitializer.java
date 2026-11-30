@@ -64,10 +64,10 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) {
         ensureAvatarColumnsAreText();
-        seedUserIfAbsent("baila.ndiaye", "baila.ndiaye@gmail.com", "Baila", "Ndiaye", "771002030", Role.INTERVENANT);
-        seedUserIfAbsent("helene.lemare", "helene.lemare@lyceeslimamou.edu.sn", "Hélène", "Lemare", "770001234", Role.ECOLE);
-        seedUserIfAbsent("samirath.diallo", "samirath@tisseurdudestin.sn", "Samirath", "Diallo", "779008070", Role.FONDATION);
-        seedUserIfAbsent("mamadou.diaw", "diaw@mecene.sn", "Mamadou", "Diaw", "778009010", Role.MECENE);
+        seedUserIfAbsent("baila.wane", "baila.wane@gmail.com", "Baila", "Wane", "771002030", Role.INTERVENANT);
+        seedUserIfAbsent("sandrine.lemare", "sandrine.lemare@lyceeslimamou.edu.sn", "Sandrine", "Lemare", "770001234", Role.ECOLE);
+        seedUserIfAbsent("samirath.lawani", "samirath@tisseurdudestin.sn", "Samirath", "Lawani", "779008070", Role.FONDATION);
+        seedUserIfAbsent("amadou.diaw", "diaw@mecene.sn", "Amadou", "Diaw", "778009010", Role.MECENE);
 
         if (ecoleRepository.count() == 0) {
             ecoleRepository.saveAll(List.of(
@@ -1235,7 +1235,15 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void seedUserIfAbsent(String username, String email, String firstName, String lastName, String phone, Role role) {
-        if (!userRepository.existsByEmail(email) && !userRepository.existsByUsername(username)) {
+        if (userRepository.existsByEmail(email) || userRepository.existsByUsername(username)) {
+            return;
+        }
+        if (userRepository.existsByPhone(phone)) {
+            // Un autre compte utilise déjà ce numéro (colonne phone unique) : on n'interrompt pas le démarrage.
+            System.out.println("[DataInitializer] Seed ignoré pour '" + username + "' : le téléphone " + phone + " est déjà utilisé par un autre compte.");
+            return;
+        }
+        {
             userRepository.save(User.builder()
                     .username(username)
                     .email(email)
