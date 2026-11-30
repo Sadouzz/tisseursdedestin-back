@@ -39,6 +39,13 @@ public class Rencontre extends BaseEntity {
     @Column(name = "nombre_places")
     private Integer nombrePlaces;
 
+    /** Participants touchés, ventilés par sexe (renseignés par l'école / après la séance). */
+    @Column(name = "nombre_filles")
+    private Integer nombreFilles;
+
+    @Column(name = "nombre_garcons")
+    private Integer nombreGarcons;
+
     @Column(name = "intervenant_nom")
     private String intervenantNom;
 

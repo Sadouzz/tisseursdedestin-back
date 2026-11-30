@@ -22,6 +22,8 @@ public record RencontreRequest(
         String plageHoraire,
         Integer dureeMinutes,
         Integer nombrePlaces,
+        @jakarta.validation.constraints.PositiveOrZero Integer nombreFilles,
+        @jakarta.validation.constraints.PositiveOrZero Integer nombreGarcons,
         String intervenantNom,
         String organisation,
         String ecoleNom,

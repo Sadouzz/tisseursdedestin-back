@@ -18,6 +18,8 @@ public record RencontreResponse(
         String plageHoraire,
         Integer dureeMinutes,
         Integer nombrePlaces,
+        Integer nombreFilles,
+        Integer nombreGarcons,
         String intervenantNom,
         String organisation,
         String ecoleNom,
@@ -49,6 +51,8 @@ public record RencontreResponse(
                 .plageHoraire(r.getPlageHoraire())
                 .dureeMinutes(r.getDureeMinutes())
                 .nombrePlaces(r.getNombrePlaces())
+                .nombreFilles(r.getNombreFilles())
+                .nombreGarcons(r.getNombreGarcons())
                 .intervenantNom(r.getIntervenantNom())
                 .organisation(r.getOrganisation())
                 .ecoleNom(r.getEcoleNom())

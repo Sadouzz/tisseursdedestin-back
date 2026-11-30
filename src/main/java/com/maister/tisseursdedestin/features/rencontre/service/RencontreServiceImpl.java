@@ -44,6 +44,8 @@ public class RencontreServiceImpl implements RencontreService {
                 .plageHoraire(request.plageHoraire())
                 .dureeMinutes(request.dureeMinutes() != null ? request.dureeMinutes() : 90)
                 .nombrePlaces(request.nombrePlaces() != null ? request.nombrePlaces() : 15)
+                .nombreFilles(request.nombreFilles())
+                .nombreGarcons(request.nombreGarcons())
                 .intervenantNom(request.intervenantNom())
                 .organisation(request.organisation())
                 .ecoleNom(request.ecoleNom() != null && !request.ecoleNom().isBlank() ? request.ecoleNom().trim() : "Établissement partenaire")
@@ -95,6 +97,8 @@ public class RencontreServiceImpl implements RencontreService {
         if (request.plageHoraire() != null) rencontre.setPlageHoraire(request.plageHoraire());
         if (request.dureeMinutes() != null) rencontre.setDureeMinutes(request.dureeMinutes());
         if (request.nombrePlaces() != null) rencontre.setNombrePlaces(request.nombrePlaces());
+        if (request.nombreFilles() != null) rencontre.setNombreFilles(request.nombreFilles());
+        if (request.nombreGarcons() != null) rencontre.setNombreGarcons(request.nombreGarcons());
         if (request.intervenantNom() != null) rencontre.setIntervenantNom(request.intervenantNom());
         if (request.organisation() != null) rencontre.setOrganisation(request.organisation());
         if (request.ecoleNom() != null) rencontre.setEcoleNom(request.ecoleNom());

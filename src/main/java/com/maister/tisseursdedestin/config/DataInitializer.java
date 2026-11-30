@@ -735,6 +735,12 @@ public class DataInitializer implements CommandLineRunner {
 
         seedBailaPendingFlowAndRegionalEvaluations();
         seedPublications();
+        try {
+            seedHistoriqueImpact();
+        } catch (RuntimeException ex) {
+            // Données de démonstration uniquement : ne jamais empêcher le démarrage.
+            System.out.println("[DataInitializer] Historique d'impact non initialisé : " + ex.getMessage());
+        }
     }
 
     private void ensureAvatarColumnsAreText() {
@@ -1572,6 +1578,69 @@ public class DataInitializer implements CommandLineRunner {
             if (!exists) {
                 evaluationRepository.save(cand);
             }
+        }
+    }
+
+    /**
+     * Graphes d'impact : séances terminées réparties sur les 12 derniers mois (dates relatives à aujourd'hui),
+     * avec la ventilation filles / garçons. Ventile aussi les séances réalisées existantes qui ne l'ont pas encore.
+     */
+    private void seedHistoriqueImpact() {
+        LocalDate today = LocalDate.now();
+        record H(int moisAvant, int jour, String titre, String intervenant, String organisation,
+                 String ecole, String secteur, int places, int filles) {}
+        List<H> historique = List.of(
+                new H(11, 12, "Découvrir les métiers du numérique", "M. Baila Ndiaye", "Orange", "Lycée Seydina Limamou Laye", "Numérique", 28, 13),
+                new H(10, 8, "Premiers secours au lycée", "Dr Ibrahima Faye", "Hôpital Principal de Dakar", "Lycée Blaise Diagne", "Santé", 30, 18),
+                new H(9, 15, "Budget et épargne pour les jeunes", "Mme Mariama Sow", "Banque Atlantique", "Lycée Malick Sy de Thiès", "Finance", 26, 14),
+                new H(8, 10, "Agriculture durable en Casamance", "Mme Awa Diop", "Sodefitex", "Lycée Djignabo Bassène de Ziguinchor", "Agriculture", 32, 15),
+                new H(7, 6, "Plaider et négocier : premiers pas", "Me Cheikh Gaye", "Barreau de Dakar", "Université Iba Der Thiam de Thiès", "Droit", 34, 19),
+                new H(6, 14, "Cybersécurité au quotidien", "M. Baila Ndiaye", "Orange", "Université Cheikh Anta Diop · ESP Dakar", "Numérique", 36, 12),
+                new H(5, 9, "Le métier de soignant", "Dr Ibrahima Faye", "Hôpital Principal de Dakar", "Lycée Djignabo Bassène de Ziguinchor", "Santé", 29, 17),
+                new H(4, 20, "Comprendre un crédit", "Mme Mariama Sow", "Banque Atlantique", "Lycée Seydina Limamou Laye", "Finance", 31, 16),
+                new H(3, 11, "Réseaux 5G et métiers d'ingénieur", "M. Baila Ndiaye", "Orange", "Lycée Malick Sy de Thiès", "Numérique", 33, 15),
+                new H(2, 7, "De la graine à la récolte", "Mme Awa Diop", "Sodefitex", "Université Iba Der Thiam de Thiès", "Agriculture", 27, 13),
+                new H(1, 13, "Prise de parole et droit des affaires", "Me Cheikh Gaye", "Barreau de Dakar", "Lycée Blaise Diagne", "Droit", 35, 20),
+                new H(1, 21, "Coder sa première application", "M. Baila Ndiaye", "Orange", "Lycée Djignabo Bassène de Ziguinchor", "Numérique", 30, 16)
+        );
+
+        List<Rencontre> existantes = rencontreRepository.findAll();
+        for (H h : historique) {
+            LocalDate mois = today.minusMonths(h.moisAvant());
+            LocalDate date = mois.withDayOfMonth(Math.min(h.jour(), mois.lengthOfMonth()));
+            boolean dejaLa = existantes.stream().anyMatch(r -> h.titre().equals(r.getTitre()));
+            if (dejaLa) continue;
+            rencontreRepository.save(Rencontre.builder()
+                    .titre(h.titre())
+                    .date(date)
+                    .heureDebut(LocalTime.of(10, 0))
+                    .plageHoraire("10h00 – 11h30")
+                    .dureeMinutes(90)
+                    .nombrePlaces(h.places())
+                    .nombreFilles(h.filles())
+                    .nombreGarcons(h.places() - h.filles())
+                    .intervenantNom(h.intervenant())
+                    .organisation(h.organisation())
+                    .ecoleNom(h.ecole())
+                    .secteur(h.secteur())
+                    .format("Présentiel")
+                    .noteEvaluation(4.6)
+                    .statutValidation(StatutRencontre.TERMINEE)
+                    .build());
+        }
+
+        // Séances déjà réalisées sans ventilation : répartition de démonstration (≈ 45 à 63 % de filles).
+        for (Rencontre r : rencontreRepository.findAll()) {
+            boolean realisee = r.getStatutValidation() == StatutRencontre.TERMINEE
+                    || (r.getStatutValidation() == StatutRencontre.VALIDEE && r.getDate() != null && !r.getDate().isAfter(today));
+            if (!realisee || r.getNombreFilles() != null || r.getNombreGarcons() != null) continue;
+            int places = r.getNombrePlaces() != null ? r.getNombrePlaces() : 0;
+            if (places <= 0) continue;
+            double ratio = 0.45 + ((r.getId() != null ? r.getId() : 0) % 7) * 0.03;
+            int filles = (int) Math.round(places * ratio);
+            r.setNombreFilles(filles);
+            r.setNombreGarcons(places - filles);
+            rencontreRepository.save(r);
         }
     }
 
